@@ -167,3 +167,7 @@ On the wiki, comments are signed with roles. This is who each role is:
 - Totals vs rows: the acceptance average (77% → 54% → 73%) looks like a recovery, but the per-responder and per-day rows show the jump on 12 Aug exactly, misses coming before the pings fell, and four people still shut out while their work moved to others. Ask for totals first, then a breakdown by person and by day.
 - Counts can hide rates: unfilled callouts barely moved as a count (48 → 49) but doubled as a share, and callouts needing 3+ pings went from 12 to 26 in a period 40% shorter.
 - When The Undertow was pinged after 4.2 he was usually still asked first; what fell was how often he got pinged at all on Harborside callouts.
+- Module 4 re-run: the course folder's only code is 00-rook/code/dispatch-routing. Nothing in the folder creates callouts or hands them to it, and the real code for sending to the phone, finding who's free and travel time isn't anywhere in the folder.
+- The wiki doesn't say where that code lives either. The Rook Dispatch page adds one detail: incidents come in from a handler typing them into the console or "pushed from an intake system", which isn't named anywhere else. Wen's and Marcus's Team directory pages are blank apart from role.
+- Question for Wen (Marcus as backup): where do the intake system, availability lookup, travel-time estimate and phone push live?
+- The rook-database list gives row counts for callouts (~1,319), pings (~1,696) and support_tickets (~147) but not for responders or handlers.

@@ -50,3 +50,6 @@ provide a data visualization model to test the options
 
 ### 12.
 revise the model so that it shows count of misses aping, recovery, ping wait and simulate the output with confidence and also what heroes can do on their end to help their metrics
+
+### 13.
+where is elsewhere?
