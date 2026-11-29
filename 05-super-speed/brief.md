@@ -1,96 +1,58 @@
-# Quiet responders: what we'd build instead of the quick fix
+# Quiet responders: what we'd build instead of the one-number fix
 
-**To:** Helen Achebe, Director of Product  
-**From:** Maria Apreza, Dispatch PM (owner of this brief)  
-**Date:** 7 Nov 2026 (rough draft, not polished)  
-**Re:** Your note asking to see the fix from the user's side before anyone touches the code
+**To:** Helen Achebe · **From:** Maria Apreza, Dispatch PM (owner) · **Status:** rough draft
+*Responders are called A–D until you rule on whether cover names can appear in briefs (Security Policy 4.1).*
 
 ---
 
-## The short version
+## 1. Who it is for
 
-**The problem:** since 4.2 cut the ping wait to 60 seconds, four responders have barely been pinged. The code scores a missed ping exactly like a "no" and never lets the score recover, so a few early misses pushed them down the order with no way back. Their work moved to three others, unfilled callouts doubled, and handlers can't see any of it happening.
+**Primary: a responder who has gone quiet without turning down more work.** Four responders (A–D) went from about 49 pings a week between them to about 7 after 4.2. Their turn-down rate didn't change. What changed was misses: 3% before 4.2, 50% in the release week, 75% since 19 Aug. The other 12 responders went from 2% to 13%.
 
-The quick fix changes one number. What we'd actually build gives **handlers** and **responders** a way to see what a missed ping means, and gives a responder a way back after one. The 4.3 package ships together, so that what people see on screen is actually true underneath:
+- **Their problem:** 4.2 cut the ping wait from 90 to 60 seconds. The code scores a miss exactly like a turn-down and never lets the score recover. Nine misses take someone from the top score to zero, and it takes 13 takes in a row to climb back. But a responder who isn't pinged can't take anything, so they're stuck.
+- **What they need:** to know a miss isn't held against them like a no, and a real way back into rotation.
 
-- Score a miss separately from a turn-down, and let misses ease back over a few days.
-- A score floor, so nobody drops off the order entirely.
-- An alert when a callout goes unfilled.
-- A "Tap if you got this" check for responders who keep missing when they're first in line.
-- A one-time reset for the four responders, but **only once we know why they keep missing**. Otherwise they'll drop straight back down.
+**Secondary: their handler (e.g. Kip).** Kip handles Responder D and a responder who is overloaded. He sees two cards that tell opposite stories with nothing linking them, and he doesn't know what to tell either one.
 
-**My recommendation:** don't ship the one-number change this afternoon. It puts responders back on the list but doesn't fix why they keep missing, and nobody can see that it happened.
+## 2. What changes for them
 
-*Responder names are replaced with Responder A–D until you decide whether cover names can appear in briefs (decision 3).*
+**Must-have (one 4.3 package, shipped together so the screens tell the truth):**
 
-## Why this is happening
-
-- **The code treats a miss like a no.** Our glossary records a ping as **taken**, **turned down** or **missed** (the ping wait ran out), but says both misses and turn-downs lower the score. The code does exactly that: −0.12 either way, with no recovery over time. Wen's 2019 note in the code asks whether the score should ease back: yes for "somebody who had a bad month," no for "somebody who has stopped taking work." *(Glossary; `history.py`)*
-- **4.2 made that gap matter.** The ping wait went from 90 to 60 seconds. Misses rose from 2.3% to 18% of pings, while turn-downs *fell* (21% → 18%). Four responders (A–D) dropped down the ranking and had no way back, and their work moved to three others. Weekly acceptance went from 75–78% to 54% in the release week, then 66%, 67% and 73%. The four haven't recovered: since 19 Aug they miss 75% of pings even when first in line. *(4.2 release notes; rook.pings, not yet checked against Ravi's weekly report)*
-- **This answers Marcus's 14 Aug question, pending Wen.** He asked whether the 4.2 ranking change was meant to apply to responders who'd been turning jobs down. Our working answer: 4.2 made the score count *less*, but because the code can't tell a miss from a "no," the shorter wait ended up penalising people who never said no. *(4.2 release comments)*
-- **It likely explains much of what Support saw.** By 26 Aug, about ⅔ of tickets were "my phone never goes off" and ⅓ were "it was gone before I could answer." Nadia linked the second to the 60-second wait and couldn't explain the first. The ranking drop fits much of the first, but not all: two of the four have no tickets at all, and some areas with many tickets saw only small drops. *(4.2 release comments; support tickets)*
-
-## What a handler like Kip would notice
-
-- Each responder card in the console shows **where they sit in the order and why**: "Missed 3 of the last 5 pings, so lower in the order for Harborside."
-- When a callout moves on, the console says what happened: "No answer in 60 s. Went to the next responder. Counted as a miss, not a no."
-- The console **flags a responder who has gone quiet** before the handler has to file a ticket, and flags callouts that went unfilled.
-- Handlers see only their own responders, by cover name, and never anyone else's score (Security Policy 4.1).
-
-## What a responder who's gone quiet would feel differently about
-
-- A missed ping tells them plainly: "That one went to someone else. Missing it doesn't count against you like a no."
-- After a quiet stretch, the app tells them "You're back in rotation," because misses now ease back over a few days.
-- If someone keeps missing even when they're first in line, the app runs a quiet check ("Tap if you got this") that doesn't affect their score. This tells us whether their phone is actually getting the ping.
-
-**Click-through:** [prototype.html](prototype.html) shows the console and the phone side by side. Some numbers in it are made up for the mock-up.
-
-## What changes underneath (4.3)
-
-| Change | Why people would notice |
+| Change | What the person notices |
 |---|---|
-| Score a miss separately from a turn-down, with a smaller penalty | "A miss isn't a no" becomes true, not just a message |
-| Misses ease back over a few days; turn-downs stay until the next take | Covers both sides of Wen's 2019 note |
-| A score floor, so nobody drops off the order entirely | A quiet card never says "no pings, no end date" |
-| One-time reset for the four responders | They get pings again, but **only after we fix why they miss** (75% missed when first, against 16% for everyone else), or they'll drop straight back down |
-| An alert when a callout goes unfilled | Handlers and support hear about it before a ticket comes in |
+| **First:** find out why A–D miss 75% even when first in line. **Owner: Wen Li** (backup: Marcus Oyelaran) | Nothing on screen yet, but this decides whether the reset below will hold. |
+| **Also first:** a way to tell a ping that never reached or wasn't seen by the responder from one they saw and let run out (a quiet turn-down). **Owner: Wen Li** | Nothing on screen. We have no evidence yet that A–D's misses aren't quiet turn-downs. Without this, a lighter miss penalty could reward ignoring pings. |
+| Score a miss separately from a turn-down. The miss penalty is set only once the step above shows how many misses are quiet turn-downs | The responder's app says: "That one went to someone else. A miss doesn't count like a no." |
+| A way back: a score floor or a gradual recovery *(your call)* | Nobody drops off the order for good. A floor of 0.4 limits the worst-case rank loss to about 11 minutes of travel time, down from about 19. |
+| The handler's card shows why a responder is low | "Missed 3 of the last 5 pings, so lower in the order for Harborside." Kip can explain both cards. |
+| An alert when a callout goes unfilled | Today nothing tells anyone. Handlers and Support find out before a ticket comes in. |
+| A one-time reset for A–D, **only after we know why they miss** | They get pings again. Without the cause, they miss 75% even when first in line and will drop straight back down. |
 
-**What stays the same:** the 60-second ping wait and the 4.2 proximity weighting. This isn't a revert. Wide-area responders asked for the ranking change, and as Priya put it, reverting "just trades one angry group of responders for another." *(Handoff)*
+**If the cause isn't found in time for 4.3:** the reset, and the "A–D back to first place" outcome below, move to a later release. The other must-haves still ship.
 
-## How we'll know it worked
+**Nice-to-have (only if 4.3 has room):** a "Tap if you got this" check for responders who keep missing when first in line. It won't affect their score, and it would show us whether pings are reaching their phones.
 
-- Misses back near 2–3% of pings (18% today), and unfilled callouts back to about 5.5% (11.1% today).
-- The four back to first place on most of their home-area callouts (75–85% before 4.2, 4–16% now).
-- "Phone never goes off" tickets back to their pre-4.2 level.
-- Time-to-accept and coverage gap tracked too. We can't compute them from our data today, so Ravi would need to supply them.
+**Success measure:** We will know the fix worked when responders who had gone quiet are again pinged first on callouts in their home area at their own pre-4.2 rate, and stay there in the weeks after 4.3 ships, compared with their pre-4.2 share (75–85%) and their share since 4.2 (4–16%).
 
-## Who does what
+**Expected outcome:** A–D missing no more often than the other 12 responders (about 11–13% of pings since 19 Aug; 16% across everyone), with a target to agree with Ravi. Getting back to the pre-4.2 2–3% would mean revisiting the 60-second wait, which this brief leaves out. Also unfilled callouts back to about 5.5% (11.1% now), A–D back to first place on most of their home-area callouts (75–85% before 4.2, 4–16% now), and fewer "my phone never goes off" tickets. **When we check:** after 4.3 has been live for a few weeks, with Ravi. The exact window is still to be agreed with him.
 
-| Person | Ask |
-|---|---|
-| **Wen Li**, Staff engineer | Confirm how the score works, and why the four miss even when first: slow answers, pings not reaching the phone, or wrong availability. |
-| **Marcus Oyelaran**, Eng manager | Size the 4.3 package. Check whether scores reset when the service restarts. |
-| **Sofia Marino**, Product designer | Turn the prototype into real screens. Check the overlap with the Handler phone app she's exploring. |
-| **Nadia Hoffmann**, Support lead | Contact the handlers who wrote in. Review ticket themes once this ships. |
-| **Ravi Menon**, Data analyst | Check our numbers against his weekly report, and supply time-to-accept and coverage gap. He wasn't in the 4.2 thread or the handoff. |
+## 3. What it leaves out
 
-## Decisions I need from you
+- **Reverting the 60-second wait or the 4.2 ranking change.** Responders covering wide areas asked for it. Reverting would just upset a different group.
+- **The one-number change on its own.** It puts A–D back on the list but doesn't explain why they miss, and nobody would see that anything happened.
+- **Telling handlers when a callout is live** (Dot, Ambrose). This is a real need, but it fits the Handler phone app Sofia is exploring.
+- **Console polish:** dark mode, bigger text, a sound per responder, a tag legend. These came up in interviews but aren't about routing.
+- **The saved-filter reset bug.** It's a separate fix with its own tickets.
+- **Supply maintenance tickets and Availability Confidence.** There's no evidence they're linked to this, so they're tracked separately.
 
-1. **Package, not patch:** hold the one-number change and ship the package in 4.3?
-2. **Reset the four** once the cause of their misses is known?
-3. **Naming:** can responders' cover names appear in briefs like this one under Security Policy 4.1?
+## Gaps I can't fill yet
 
-## Questions you might have
+- **Why A–D miss 75% even when first in line.** It could be slow answers, pings not reaching the phone, or wrong availability. This is now the first must-have (owner: Wen).
+- **Whether misses are really "not a no."** There's no evidence either way yet. This is now a must-have (owner: Wen).
+- **No responder has been interviewed.** The responder's view here comes from data and from what handlers relayed.
+- **Our numbers come from the ping data** and haven't been checked against Ravi's weekly report. Time-to-accept and coverage gap can't be measured from our data.
+- **The size and date of 4.3** are unknown until Marcus sizes the package.
 
-- **What does waiting until 4.3 cost us?** Unfilled callouts have doubled (5.5% → 11.1%), and each callout takes more pings to fill (1.23 → 1.39). Callouts per day also fell, from about 20 to 17, but we don't know why yet.
-- **Isn't this just the August dip?** We can't tell. Our data starts on 29 Jun, so we can't check earlier years, and the week of 3 Aug was the best on record.
-- **What could go wrong?** A floor also keeps pinging someone who has really stopped taking work, which is why turn-downs keep their full penalty.
-- **Does this affect Supply?** Supply reads the availability record Dispatch writes. The score changes shouldn't touch it, but I'll confirm with Wen before we design the "gone quiet" check. Four maintenance tickets (servicing booked on a bad day, late reminders) are still unexplained.
-- **Did real users say this?** Yes. Ticket 3043 and Mr. Ambrose's interview describe the same callout vanishing mid-answer, and Aunt Dot and Mr. Ambrose both asked to be told when a callout for their responder is live.
-- **How big is 4.3, when does it ship, and when will we know why the four miss?** Not known yet. Marcus is sizing the package, and the cause waits on Wen's answers, with no date yet.
-- **What do we tell handlers until then?** Routing config only changes in a release, so nothing changes on screen before 4.3. Nadia and I would contact the handlers who wrote in and explain what we've found and what we're doing about it.
-- **Is Availability Confidence the same idea as the "gone quiet" signal?** Possibly. It was committed to 4.2 but isn't in the release notes, and I haven't found any trace of it yet.
+**Decisions for you:** (1) ship the package in 4.3, not the one-number change today; (2) a floor or a gradual recovery; (3) whether cover names can appear in briefs.
 
----
-
-*Sources: rook-wiki Glossary (updated 4 Aug 2026), Team directory (updated 2 Sep 2026) and 4.2 release page and comments, checked live on 7 Nov 2026; `00-rook/company/notes/handoff-from-priya.docx`; `00-rook/code/dispatch-routing/history.py`; earlier analysis of rook.pings, support tickets and the September interviews.*
+*Click-through: [prototype-responder-hifi.html](prototype-responder-hifi.html). It shows A's phone today next to A's phone after the fix, in five scenes. Its callouts, timings and ranking model are simulated, and scene 5 lists every assumption.*

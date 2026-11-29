@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rook Dispatch · Back in the fight: what Responder A sees once the fix is live</title>
+<style>
+:root{
+  --night:#0d1330; --night2:#151d45; --panel:#1b2558; --ink:#0a0a14;
+  --text:#f4f6ff; --soft:#c3cbef; --yellow:#ffd23f; --red:#ff4d5e; --cyan:#4cd3ff; --green:#3ee08f; --orange:#ffa94d;
+  --line:#2c3a80; --shadow:5px 5px 0 var(--ink);
+  --display:"Arial Black","Segoe UI Black","Helvetica Neue",Impact,system-ui,sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:15px/1.5 var(--body);color:var(--text);background:var(--night);
+  background-image:radial-gradient(rgba(76,211,255,.09) 1.2px,transparent 1.3px),radial-gradient(circle at 85% -10%,rgba(255,210,63,.18),transparent 45%),radial-gradient(circle at -10% 110%,rgba(255,77,94,.16),transparent 45%);
+  background-size:14px 14px,auto,auto;min-height:100vh}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.sim{display:inline-block;font:700 10px/1.6 var(--body);letter-spacing:.06em;background:#3a2f00;color:var(--yellow);border:1px solid var(--yellow);border-radius:4px;padding:0 5px;vertical-align:2px;text-transform:uppercase}
+/* header */
+header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,rgba(13,19,48,.97),rgba(13,19,48,.9));backdrop-filter:blur(6px);border-bottom:3px solid var(--ink);box-shadow:0 3px 0 var(--yellow)}
+@media(max-width:900px),(max-height:760px){header{position:static}}
+.hwrap{max-width:1160px;margin:0 auto;padding:14px 22px 12px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;flex:none;border-radius:10px;background:var(--yellow);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);display:grid;place-items:center;transform:rotate(-6deg)}
+h1{font:900 22px/1.1 var(--display);margin:0;letter-spacing:.01em;text-transform:uppercase;font-style:italic}
+h1 em{color:var(--yellow);font-style:inherit}
+.tagline{color:var(--soft);font-size:13px;margin-top:3px;max-width:900px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+nav button{font:800 12.5px/1 var(--display);text-transform:uppercase;letter-spacing:.03em;color:var(--soft);background:var(--night2);border:2px solid var(--line);border-radius:999px;padding:8px 13px 8px 9px;cursor:pointer;display:flex;align-items:center;gap:7px;transition:transform .15s,border-color .15s,color .15s}
+nav button .n{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--line);color:var(--text);font-size:11px}
+nav button:hover{transform:translateY(-2px);border-color:var(--cyan);color:var(--text)}
+nav button.on{background:var(--yellow);color:var(--ink);border-color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+nav button.on .n{background:var(--ink);color:var(--yellow)}
+nav button.seen:not(.on) .n{background:var(--green);color:var(--ink)}
+main{max-width:1160px;margin:0 auto;padding:22px 22px 40px}
+/* issue title */
+.issue{display:flex;align-items:flex-end;gap:14px;margin:2px 0 16px;animation:slidein .45s ease both}
+.issue .num{font:900 13px var(--display);background:var(--red);color:#fff;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:4px 10px;transform:skew(-8deg);text-transform:uppercase;white-space:nowrap}
+.issue h2{font:900 clamp(22px,3.2vw,34px)/1.05 var(--display);margin:0;text-transform:uppercase;font-style:italic;text-shadow:3px 3px 0 var(--ink)}
+/* context strip */
+.ctx{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+@media(max-width:820px){.ctx{grid-template-columns:1fr}}
+.cbox{background:var(--panel);border:3px solid var(--ink);box-shadow:var(--shadow);border-radius:12px;padding:11px 13px;display:flex;gap:10px;animation:pop .4s ease both}
+.cbox:nth-child(2){animation-delay:.06s}.cbox:nth-child(3){animation-delay:.12s}
+.cbox svg{flex:none;margin-top:2px}
+.cbox .lb{display:block;font:900 11px var(--display);letter-spacing:.07em;text-transform:uppercase;color:var(--cyan);margin-bottom:2px}
+/* comparison */
+.pair{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:start}
+@media(max-width:860px){.pair{grid-template-columns:1fr}.vs{display:none}}
+.vs{align-self:center;font:900 26px var(--display);color:var(--ink);background:var(--yellow);border:3px solid var(--ink);width:62px;height:62px;display:grid;place-items:center;clip-path:polygon(50% 0,61% 22%,85% 12%,78% 38%,100% 50%,78% 62%,85% 88%,61% 78%,50% 100%,39% 78%,15% 88%,22% 62%,0 50%,22% 38%,15% 12%,39% 22%);font-style:italic}
+.col h3{font:900 14px var(--display);text-transform:uppercase;letter-spacing:.05em;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.col.before h3{color:var(--soft)}
+.col.after h3{color:var(--yellow)}
+.chip{font:800 10.5px var(--body);letter-spacing:.06em;padding:2px 7px;border-radius:999px;border:2px solid currentColor}
+/* phone */
+.phone{position:relative;max-width:350px;border-radius:34px;padding:12px;background:#05070f;border:3px solid var(--ink);box-shadow:var(--shadow),0 0 0 2px #39427a inset}
+.col.after .phone{box-shadow:6px 6px 0 var(--yellow),0 0 0 2px #39427a inset}
+.screen{border-radius:24px;min-height:360px;padding:12px 12px 16px;background:linear-gradient(180deg,#141b3f,#0f1534);overflow:hidden;position:relative}
+.col.before .screen{filter:saturate(.35) brightness(.92)}
+.status{display:flex;justify-content:space-between;font:700 11px var(--body);color:var(--soft);padding:0 6px 8px}
+.island{width:84px;height:20px;border-radius:12px;background:#05070f;margin:-4px auto 8px}
+.appbar{display:flex;align-items:center;gap:8px;padding:2px 4px 12px;border-bottom:1px solid #2a3470;margin-bottom:12px}
+.appbar .av{width:30px;height:30px;border-radius:50%;background:conic-gradient(var(--yellow),var(--red),var(--cyan),var(--yellow));border:2px solid var(--ink);display:grid;place-items:center;font:900 12px var(--display);color:var(--ink)}
+.appbar .nm{font:900 13px var(--display);text-transform:uppercase;letter-spacing:.02em}
+.appbar .sub{font-size:11px;color:var(--soft)}
+.tile{background:#1d2660;border:2px solid #34408a;border-radius:16px;padding:12px;margin-bottom:10px;animation:pop .35s ease both}
+.tile .k{font:800 10.5px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--cyan)}
+.tile .t{font:900 17px/1.2 var(--display);margin:3px 0 2px}
+.tile .m{font-size:12.5px;color:var(--soft)}
+.tile.ping{border:2px solid var(--yellow);background:linear-gradient(160deg,#27306f,#1b2358);position:relative}
+.tile.ping.live::after{content:"";position:absolute;inset:-6px;border-radius:20px;border:2px solid var(--yellow);animation:ring 1.4s ease-out infinite;pointer-events:none}
+.timer{display:flex;align-items:center;gap:12px;margin:10px 0}
+.timer svg{flex:none}
+.timer .sec{font:900 22px var(--display)}
+.timer .lbl{font-size:11.5px;color:var(--soft)}
+.btns{display:flex;gap:8px}
+.btn{font:900 13.5px/1 var(--display);text-transform:uppercase;letter-spacing:.02em;border:3px solid var(--ink);border-radius:12px;padding:12px 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:transform .12s,box-shadow .12s,filter .12s;box-shadow:3px 3px 0 var(--ink)}
+.btn:hover:not(:disabled){transform:translate(-1px,-2px);box-shadow:4px 5px 0 var(--ink);filter:brightness(1.06)}
+.btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.go{background:var(--yellow);color:var(--ink)}
+.btn.alt{background:#e9ecff;color:var(--ink)}
+.btn.ghost{background:var(--panel);color:var(--text);border-color:var(--line);box-shadow:3px 3px 0 var(--ink)}
+.btns .btn{flex:1}
+.quiet{text-align:center;padding:52px 10px 30px;color:var(--soft)}
+.quiet .ic{opacity:.6;margin-bottom:8px}
+.quiet .t{font:900 18px var(--display);color:var(--text);text-transform:uppercase}
+/* NEW burst + result bubbles */
+.newwrap{position:relative}
+.burst{position:absolute;top:-20px;right:-16px;z-index:2;background:var(--red);color:#fff;font:900 11px var(--display);padding:12px 9px;clip-path:polygon(50% 0,61% 22%,85% 12%,78% 38%,100% 50%,78% 62%,85% 88%,61% 78%,50% 100%,39% 78%,15% 88%,22% 62%,0 50%,22% 38%,15% 12%,39% 22%);transform:rotate(10deg);animation:burst .5s cubic-bezier(.2,1.6,.4,1) both}
+.bubble{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:18px;padding:13px 14px;position:relative;box-shadow:4px 4px 0 var(--ink);animation:pop .4s ease both}
+.bubble::after{content:"";position:absolute;left:26px;bottom:-14px;border:12px solid transparent;border-top-color:var(--ink);border-bottom:0}
+.bubble .t{font:900 18px/1.15 var(--display);text-transform:uppercase;margin-bottom:4px}
+.bubble.hero{background:var(--yellow)}
+.bubble.take{background:var(--green)}
+.bubble.dull{background:#9aa1bd;box-shadow:4px 4px 0 var(--ink)}
+.under{margin-top:20px;max-width:350px;font-size:13px;color:var(--soft);background:rgba(27,37,88,.7);border-left:4px solid var(--line);border-radius:0 10px 10px 0;padding:9px 12px}
+.col.after .under{border-left-color:var(--yellow)}
+.under b{color:var(--text)}
+.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:22px 0 4px}
+.hint{font-size:13px;color:var(--soft)}
+/* week strip */
+.week{background:var(--panel);border:3px solid var(--ink);box-shadow:var(--shadow);border-radius:14px;padding:14px;max-width:350px}
+.col.after .week{box-shadow:6px 6px 0 var(--yellow)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day{text-align:center;font:800 10px var(--body);color:var(--soft);letter-spacing:.05em}
+.day .ds{display:flex;flex-direction:column;align-items:center;gap:5px;margin-top:5px}
+.dot{width:22px;height:22px;border-radius:50%;background:#2b356f;border:2px solid #3b4790;display:grid;place-items:center;animation:pop .3s ease both}
+.dot.taken{background:var(--green);border-color:var(--ink)}
+.dot.no{background:var(--red);border-color:var(--ink)}
+.dot.missed{background:transparent;border:3px solid var(--orange)}
+.stat{display:flex;align-items:baseline;gap:8px;margin-top:12px}
+.stat .v{font:900 32px var(--display);color:var(--yellow)}
+.col.before .stat .v{color:var(--soft)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--soft);margin-top:16px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .dot{width:14px;height:14px;animation:none}
+.console{margin-top:16px;max-width:350px;background:#eef1ff;color:var(--ink);border:3px solid var(--ink);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.console .bar{background:#1b2558;color:#fff;font:800 11px var(--body);letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;display:flex;justify-content:space-between}
+.console .body{padding:10px 12px;font-size:13.5px}
+.console .who{font:900 15px var(--display)}
+.console .why{margin-top:6px;padding:7px 9px;background:#fff5c7;border:2px solid #d9b100;border-radius:8px}
+.console .muted{color:#4a4f6b}
+/* chart page */
+.ctrls{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:14px}
+.ctrl{background:var(--panel);border:3px solid var(--ink);box-shadow:var(--shadow);border-radius:12px;padding:10px 12px}
+.ctrl .lab{font:900 11px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cyan);margin-bottom:6px}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg button{font:800 13px var(--body);border:0;background:#26306a;color:var(--soft);padding:8px 12px;cursor:pointer;transition:background .15s,color .15s}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:var(--yellow);color:var(--ink)}
+.board{background:var(--panel);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--yellow);border-radius:16px;padding:16px}
+.board .ttl{font:900 16px var(--display);text-transform:uppercase;margin-bottom:6px}
+svg text{font:700 11px var(--body);fill:var(--soft)}
+.grow{transform-box:fill-box;transform-origin:bottom;animation:grow .6s cubic-bezier(.2,.9,.3,1.1) both}
+.callout{margin-top:14px;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;border:3px solid var(--ink);background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+.callout.warn{background:#ffe3e6}
+.callout b{font-family:var(--display);text-transform:uppercase}
+.goal{margin-top:16px;padding:12px 14px;border-radius:12px;border:2px dashed var(--yellow);color:var(--text);font-size:14px}
+.goal b{color:var(--yellow);font-family:var(--display);text-transform:uppercase;font-size:12px;letter-spacing:.05em;display:block}
+/* review table */
+.review{background:var(--panel);border:3px solid var(--ink);box-shadow:var(--shadow);border-radius:14px;overflow:hidden}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:10px 12px;vertical-align:top;border-bottom:1px solid #2c3a80}
+th{font:900 11px var(--display);text-transform:uppercase;letter-spacing:.06em;color:var(--cyan);background:#151d48}
+tr{animation:pop .3s ease both}
+tr:hover td{background:rgba(255,210,63,.05)}
+.pill{font:900 10.5px var(--display);text-transform:uppercase;letter-spacing:.04em;border-radius:6px;padding:3px 7px;white-space:nowrap;border:2px solid var(--ink)}
+.ok{background:var(--green);color:var(--ink)} .flag{background:var(--red);color:#fff} .asm{background:var(--yellow);color:var(--ink)}
+.foot{display:flex;justify-content:space-between;gap:10px;margin-top:28px}
+.legendbar{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--soft);margin-top:10px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid var(--ink)}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes slidein{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+@keyframes ring{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.08)}}
+@keyframes burst{from{transform:rotate(-30deg) scale(0)}to{transform:rotate(10deg) scale(1)}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.shake{animation:shake .25s ease 2}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="hwrap">
+  <div class="brand">
+    <div class="logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z" fill="#0a0a14"/></svg></div>
+    <div>
+      <h1>Rook Dispatch · <em>Back in the fight</em></h1>
+      <div class="tagline">What Responder A sees once the quiet-responder fix is live. Every scene shows A's phone <b>today (4.2)</b> next to A's phone <b>after the fix (4.3)</b>. A is one of the four responders (A–D) who stopped being pinged after 4.2, with names withheld until the Security Policy 4.1 decision. <span class="sim">Simulated</span> marks anything made up for the mock-up.</div>
+    </div>
+  </div>
+  <nav id="nav" aria-label="Scenes"></nav>
+</div></header>
+<main id="main" aria-live="polite"></main>
+
+<script>
+// ===== Product constants (from the routing code / rook.pings) and flagged placeholders — unchanged from the low-fi version
+const C={TAKE:.08,NO:.12,MISS_TODAY:.12,MISS_FIX:.04,NEUTRAL:.5,FLOOR:.4,REC:.02,RIVAL:.6,W_PROX:.60,W_ACC:.25,HORIZON:45,PER_DAY:3,WAIT:60,SPEED:10};
+const RATES={unfixed:{miss:.75,no:.20},fixed:{miss:.13,no:.16}};
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+function chance(s){const thr=-C.W_ACC*(s-C.RIVAL)*C.HORIZON/C.W_PROX;return Math.max(0,Math.min(1,(7-thr)/15));}
+const S={step:0,ping:null,timer:null,outcome:null,way:'floor',fixed:true,weekRun:0,seen:new Set([0])};
+const STEPS=['4.3 ships','The ping','That week','Weeks later','Checked against the brief'];
+const TITLES=['The phone lights up again','A ping comes in. Every second counts','A week back in the rotation','Do they stay in the fight?','What this prototype proves, and what it doesn\'t'];
+
+function simulate(o){
+  const r=rng(o.seed);let s=o.start,out=[],weeks=[],cur={f:0,t:0};
+  const lo=o.today?0:(o.way==='floor'?C.FLOOR:0),cl=v=>Math.max(lo,Math.min(1,v));
+  for(let d=0;d<o.days;d++){
+    for(let k=0;k<C.PER_DAY;k++){
+      cur.t++; if(r()>=chance(s)){out.push('other');continue;} cur.f++;
+      const R=RATES[(!o.today&&o.fixed)?'fixed':'unfixed'],x=r();
+      const oc=x<R.miss?'missed':x<R.miss+R.no?'no':'taken';
+      s=cl(s+(oc==='taken'?C.TAKE:oc==='no'?-C.NO:-(o.today?C.MISS_TODAY:C.MISS_FIX)));out.push(oc);
+    }
+    if(!o.today&&o.way==='recovery'&&s<C.NEUTRAL)s=Math.min(C.NEUTRAL,s+C.REC);
+    if((d+1)%7===0){weeks.push(cur.f/cur.t);cur={f:0,t:0};}
+  }
+  return{out,weeks,score:s};
+}
+function afterPingScore(today){
+  const o=S.outcome||'missed',s=today?0:C.NEUTRAL;
+  const d=o==='taken'?C.TAKE:o==='no'?-C.NO:-(today?C.MISS_TODAY:C.MISS_FIX);
+  return Math.max(today?0:C.FLOOR,Math.min(1,s+d));
+}
+
+// ===== icons
+const I={
+  bolt:(c='#ffd23f',s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z" fill="${c}"/></svg>`,
+  user:(c='#4cd3ff')=>`<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="${c}" stroke-width="2.4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+  clock:(c='#4cd3ff')=>`<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="${c}" stroke-width="2.4"/><path d="M12 7v5l3 2" stroke="${c}" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`,
+  hand:(c='#4cd3ff')=>`<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10" fill="none" stroke="${c}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  pin:(c='#c3cbef')=>`<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-7 7-12a7 7 0 1 0-14 0c0 5 7 12 7 12z" fill="none" stroke="${c}" stroke-width="2.4"/><circle cx="12" cy="10" r="2.5" fill="${c}"/></svg>`,
+  moon:(c='#c3cbef')=>`<svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15A8 8 0 1 1 9 4a6.5 6.5 0 0 0 11 11z" fill="none" stroke="${c}" stroke-width="1.8"/></svg>`,
+  x:(c='#0a0a14')=>`<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="${c}" stroke-width="3.2" stroke-linecap="round"/></svg>`,
+  check:(c='#0a0a14')=>`<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10" fill="none" stroke="${c}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  radar:(c='#0a0a14')=>`<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="${c}"/><path d="M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14M8 8a5.5 5.5 0 0 0 0 8M16 8a5.5 5.5 0 0 1 0 8" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/></svg>`
+};
+
+// ===== building blocks
+const issue=i=>`<div class="issue"><span class="num">Scene ${i+1} of 5</span><h2>${TITLES[i]}</h2></div>`;
+const ctx=(who,when,does)=>`<div class="ctx">
+  <div class="cbox">${I.user()}<div><span class="lb">Who sees it</span>${who}</div></div>
+  <div class="cbox">${I.clock()}<div><span class="lb">When</span>${when}</div></div>
+  <div class="cbox">${I.hand()}<div><span class="lb">What they do</span>${does}</div></div></div>`;
+const phone=(inner,today,sub)=>`<div class="phone"><div class="screen"><div class="island"></div>
+  <div class="status"><span>9:41</span><span>${today?'4.2':'4.3'}</span></div>
+  <div class="appbar"><div class="av">A</div><div><div class="nm">Responder A</div><div class="sub">Harborside · ${sub}</div></div></div>${inner}</div></div>`;
+const side=(today,phoneHTML,extra='')=>`<div class="col ${today?'before':'after'}"><h3>${today?`<span class="chip">TODAY</span> 4.2`:`<span class="chip">AFTER THE FIX</span> 4.3 ${I.bolt('#ffd23f',16)}`}</h3>${phoneHTML}${extra}</div>`;
+const pair=(l,r)=>`<div class="pair">${l}<div class="vs" aria-hidden="true">VS</div>${r}</div>`;
+
+function ring(left){
+  const R=22,L=2*Math.PI*R,f=left/C.WAIT,col=f>.33?'#ffd23f':'#ff4d5e';
+  return `<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="${R}" fill="none" stroke="#34408a" stroke-width="6"/>
+  <circle class="ringc" cx="28" cy="28" r="${R}" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-f)}" transform="rotate(-90 28 28)"/></svg>`;
+}
+function pingTile(active,isNew){
+  const left=S.ping?S.ping.left:C.WAIT;
+  return `<div class="newwrap">${isNew?'<span class="burst">NEW!</span>':''}<div class="tile ping ${active?'live':''}">
+    <div class="k">${I.bolt('#4cd3ff',12)} New callout</div>
+    <div class="t">Flooded underpass, two people stranded <span class="sim">Simulated</span></div>
+    <div class="m">${I.pin()} Harborside · about 9 min away</div>
+    <div class="timer">${ring(left)}<div><div class="sec"><span class="pleft">${left}</span>s</div><div class="lbl">to answer · runs 10× faster here</div></div></div>
+    <div class="btns"><button class="btn go" data-a="taken" ${active?'':'disabled'}>${I.check()} Take it</button><button class="btn alt" data-a="no" ${active?'':'disabled'}>${I.x()} Turn down</button></div>
+  </div></div>`;
+}
+function resultTile(today){
+  const o=S.outcome;
+  if(o==='taken') return `<div class="bubble take"><div class="t">You're on it</div><div>Same as today.</div></div>`;
+  if(o==='no') return `<div class="bubble ${today?'dull':''}" style="${today?'':'background:#e9ecff'}"><div class="t">Turned down</div><div>Same as today. A no still counts in full.</div></div>`;
+  return today
+    ? `<div class="bubble dull"><div class="t">Callout withdrawn</div></div>`
+    : `<div class="newwrap"><span class="burst">NEW!</span><div class="bubble hero"><div class="t">That one went to someone else</div><div>No answer in 60 seconds, so it moved on. <b>A miss doesn't count like a no.</b></div></div></div>`;
+}
+function underPing(today){
+  const o=S.outcome;if(!o)return '';
+  const s=afterPingScore(today).toFixed(2),c=Math.round(chance(afterPingScore(today))*100);
+  if(today){
+    if(o==='missed')return `<div class="under"><b>Underneath:</b> scored exactly like a no (−0.12). The score stays at ${s}, so A's chance of being asked first is ${c}%. Nobody is told.</div>`;
+    return `<div class="under"><b>Underneath:</b> A was at score 0, so in reality A <b>wouldn't have been pinged at all</b>. This ping is only here for comparison.</div>`;
+  }
+  if(o==='missed')return `<div class="under"><b>Underneath:</b> a smaller miss penalty (−0.04 <span class="sim">Placeholder</span>). The score is ${s}, and the chance of being asked first next time is ${c}%.</div>`;
+  return `<div class="under"><b>Underneath:</b> the score is now ${s}, and the chance of being asked first next time is ${c}%.</div>`;
+}
+
+// ===== scenes
+function scene0(){
+  const t=simulate({today:true,start:0,days:7,seed:11}),n=t.out.filter(x=>x!=='other').length;
+  return issue(0)+ctx('Responder A and the other three. Nobody else\'s screen changes until they miss a ping.',
+    'The first Harborside callout after 4.3 ships, once the cause of their misses is fixed and their score is reset (the brief\'s order).',
+    'Nothing new to learn. The phone simply starts pinging again.')+
+  pair(
+    side(true,phone(`<div class="quiet"><div class="ic">${I.moon()}</div><div class="t">No callouts</div><div>Last ping: 3 weeks ago <span class="sim">Simulated</span></div></div>`,true,'This week'),
+      `<div class="under"><b>Underneath:</b> A's score hit 0 after the 4.2 misses. Simulated week: pinged first on <b>${n} of ${t.out.length}</b> Harborside callouts. It never recovers on its own.</div>`),
+    side(false,phone(pingTile(false,true),false,'Day 1'),
+      `<div class="under"><b>Underneath:</b> a one-time reset to 0.5, done <b>only once the cause is fixed</b>. The ping looks exactly like today's. What's new is that it arrives.</div>`));
+}
+function scene1(){
+  const active=!!S.ping,done=!!S.outcome;
+  const inner=t=>done?resultTile(t):active?pingTile(true,false):`<div class="quiet"><div class="ic">${I.bolt('#c3cbef',40)}</div><div class="t">Standing by</div><div>Hit <b>Send the ping</b> below.</div></div>`;
+  return issue(1)+ctx('Responder A.','A ping arrives. The 60-second wait is the same as today.',
+    'Take it, turn it down, or let it run out. <b>Try letting it run out</b>, because that\'s what changes.')+
+  pair(side(true,phone(inner(true),true,'Ping'),underPing(true)),side(false,phone(inner(false),false,'Ping'),underPing(false)))+
+  `<div class="actions"><button class="btn go" id="send" ${active?'disabled':''}>${I.radar()} ${done?'Send another ping':'Send the ping'}</button>
+  <span class="hint">Your tap applies to both phones, so you can compare what each one shows.</span></div>`;
+}
+function weekCard(arr,today,score){
+  const days=['MON','TUE','WED','THU','FRI','SAT','SUN'],n=arr.filter(x=>x!=='other').length;
+  const tips={other:'went to someone else first',taken:'taken',no:'turned down',missed:'missed'};
+  return `<div class="week"><div class="days">${days.map((d,i)=>`<div class="day">${d}<div class="ds">${arr.slice(i*3,i*3+3).map((x,j)=>`<span class="dot ${x==='other'?'':x}" title="${tips[x]}" style="animation-delay:${(i*3+j)*25}ms"></span>`).join('')}</div></div>`).join('')}</div>
+  <div class="stat"><span class="v">${n}<span style="font-size:18px">/21</span></span><span class="hint">Harborside callouts where A was pinged first</span></div>
+  <div class="hint">Score at week's end: ${score.toFixed(2)}${today?'':' · <span style="color:#3ee08f">climbing</span>'}</div></div>`;
+}
+function scene2(){
+  const o=S.outcome||'missed';
+  const t=simulate({today:true,start:afterPingScore(true),days:7,seed:21+S.weekRun});
+  const a=simulate({today:false,start:afterPingScore(false),way:S.way,fixed:true,days:7,seed:31+S.weekRun});
+  const l5=a.out.filter(x=>x!=='other').slice(-5),m=l5.filter(x=>x==='missed').length,tk=l5.filter(x=>x==='taken').length,n=l5.filter(x=>x==='no').length;
+  return issue(2)+ctx('Responder A, and their handler Kip on the console.','The 7 days after that ping (A '+(o==='missed'?'missed':o==='no'?'turned it down':'took it')+').',
+    'A answers pings as they come. Kip can now see why A sits where they do.')+
+  pair(
+    side(true,weekCard(t.out,true,t.score),`<div class="console"><div class="bar"><span>Kip's console</span><span>Handler</span></div><div class="body"><div class="who">Responder A</div><div class="muted">Available</div><div class="muted" style="margin-top:6px">No reason is shown. Kip can't tell A has been shut out.</div></div></div>`),
+    side(false,weekCard(a.out,false,a.score),`<div class="newwrap" style="max-width:350px"><span class="burst">NEW!</span><div class="console"><div class="bar"><span>Kip's console</span><span>Handler</span></div><div class="body"><div class="who">Responder A</div><div class="muted">Available</div>
+      <div class="why">Last ${l5.length} pings: <b>${tk} taken</b>, ${n} turned down, ${m} missed.<br>${m>n?'Lower in the order because of misses, not no\'s.':'Score-based standing only. Showing an actual rank is still an open question.'}</div></div></div></div>`))+
+  `<div class="legend"><span><i class="dot taken"></i>Taken</span><span><i class="dot no"></i>Turned down</span><span><i class="dot missed"></i>Missed</span><span><i class="dot"></i>Went to someone else first (A's phone stays silent)</span></div>
+  <div class="actions"><button class="btn ghost" id="rerun">↻ Re-run the week <span class="sim">Simulated</span></button>
+  <span class="hint">After the fix, A answers at the rates the other 12 responders have had since 19 Aug (13% missed, 16% turned down, 71% taken). This assumes the cause is fixed.</span></div>`;
+}
+function scene3(){
+  const today=simulate({today:true,start:0,days:42,seed:5}).weeks;
+  const after=simulate({today:false,start:C.NEUTRAL,way:S.way,fixed:S.fixed,days:42,seed:7}).weeks;
+  S.chart={today,after};
+  return issue(3)+ctx('Helen, reading the success measure. A only notices being asked again.','The six weeks after 4.3 ships.',
+    'Check that A gets back to being pinged first, and <b>stays</b> there.')+
+  `<div class="ctrls">
+    <div class="ctrl"><div class="lab">Way back · your decision</div><div class="seg"><button data-w="floor" class="${S.way==='floor'?'on':''}">Floor 0.4</button><button data-w="recovery" class="${S.way==='recovery'?'on':''}">Gradual recovery</button></div></div>
+    <div class="ctrl"><div class="lab">Cause of A's misses</div><div class="seg"><button data-f="1" class="${S.fixed?'on':''}">Found and fixed</button><button data-f="0" class="${!S.fixed?'on':''}">Not found (reset anyway)</button></div></div>
+  </div>
+  <div class="board"><div class="ttl">Share of Harborside callouts where A is pinged first, by week</div>
+    <svg id="chart" viewBox="0 0 680 250" width="100%" role="img" aria-label="Weekly first-ping share, today versus after the fix"></svg>
+    <div class="legendbar"><span><i class="sw" style="background:#3ee08f55"></i>A–D's real share before 4.2 (75–85%)</span><span><i class="sw" style="background:#ff4d5e55"></i>Their real share since 4.2 (4–16%)</span><span><i class="sw" style="background:#7d84a8"></i>Today</span><span><i class="sw" style="background:#ffd23f"></i>After the fix <span class="sim">Simulated</span></span></div>
+  </div>
+  ${S.fixed
+    ?`<div class="callout">${I.bolt('#0a0a14',22)}<div><b>Back in the fight.</b> With the cause fixed, A climbs back toward their pre-4.2 share and stays there. The floor and the gradual recovery give the same result here, because A's score never falls to 0.4. The choice matters mainly if the cause isn't fixed.</div></div>`
+    :`<div class="callout warn">${I.x('#b3261e')}<div><b>Knocked back down.</b> With the cause not fixed, A drops back down despite the reset. That's why the brief resets only once the cause is found.</div></div>`}
+  <div class="goal"><b>Success measure (from the brief)</b>Responders who had gone quiet are again pinged first on callouts in their home area at their own pre-4.2 rate, and stay there in the weeks after 4.3 ships.</div>`;
+}
+function drawChart(){
+  const el=document.getElementById('chart');if(!el)return;
+  const{today,after}=S.chart,W=680,H=250,L=40,R=10,T=14,B=30,ih=H-T-B,iw=W-L-R,y=v=>T+ih*(1-v),slot=iw/6;
+  let s=`<rect x="${L}" y="${y(.85)}" width="${iw}" height="${y(.75)-y(.85)}" fill="#3ee08f" fill-opacity=".22"/><rect x="${L}" y="${y(.16)}" width="${iw}" height="${y(.04)-y(.16)}" fill="#ff4d5e" fill-opacity=".22"/>`;
+  [0,.25,.5,.75,1].forEach(v=>s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#2c3a80"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v*100}%</text>`);
+  for(let i=0;i<6;i++){
+    const x=L+i*slot,bw=slot*.3;
+    [[today[i],'#7d84a8',x+slot*.17,'#c3cbef'],[after[i],'#ffd23f',x+slot*.53,'#ffd23f']].forEach(([v,c,bx,tc],j)=>{
+      s+=`<rect class="grow" style="animation-delay:${i*70+j*35}ms" x="${bx}" y="${y(v)}" width="${bw}" height="${Math.max(2,y(0)-y(v))}" rx="4" fill="${c}" stroke="#0a0a14" stroke-width="2"><title>${Math.round(v*100)}%</title></rect>
+      <text x="${bx+bw/2}" y="${y(v)-5}" text-anchor="middle" style="fill:${tc};font-weight:800">${Math.round(v*100)}</text>`;});
+    s+=`<text x="${x+slot/2}" y="${H-10}" text-anchor="middle">WEEK ${i+1}</text>`;
+  }
+  el.innerHTML=s;
+}
+function scene4(){
+  const rows=[
+    ['ok','Miss scored apart from a turn-down','Scene 2: a new miss message, and a smaller penalty underneath.'],
+    ['ok','A way back (floor or recovery, Helen\'s call)','Scene 4 toggle. Both options come from the Module 3 analysis.'],
+    ['ok','Reset only once the cause is fixed','Scene 1 assumes the cause is fixed. Scene 4 shows the "not found" case falling back.'],
+    ['ok','The handler card shows why a responder is low','Scene 3, score side only. The brief\'s line "lower in the order for Harborside" implies a rank that doesn\'t exist per area. This is still open.'],
+    ['ok','Hero theme','Visual only. The product wording (the miss message, the button labels) is unchanged from the brief and the low-fi version. The hero language stays in headings and scene titles.'],
+    ['flag','Unfilled-callout alert (a must-have)','Not shown. It goes to handlers and Support, not to the responder\'s phone. It needs its own mock-up.'],
+    ['flag','"Find the cause" and "tell misses from quiet no\'s" (must-haves)','Investigation work with nothing to show on screen. The prototype assumes both are done.'],
+    ['flag','Phone and console screens','Invented for the mock-up. The current app and console designs weren\'t available to match.'],
+    ['asm','Miss penalty −0.04','A placeholder. The brief sets it only after the quiet-turn-down check.'],
+    ['asm','"Cause fixed" means A answers like the other 12','Unproven. If A\'s phone isn\'t receiving pings, it won\'t receive the new miss message either.'],
+    ['asm','Who is asked first','The 4.2 weights against one rival (score 0.6, random travel edge of −8 to +7 min) and 3 callouts a day. After the fix, A reaches 76–95% from week 2, often above the 75–85% baseline, so the model is probably too generous.'],
+    ['asm','Wording of the miss message','No responder has been interviewed. The wording is untested.'],
+    ['asm','Callout text, distance, "last ping 3 weeks ago", the 9:41 clock','Made up for the mock-up.'],
+    ['ok','Left out, as the brief says','"Tap if you got this" (nice-to-have), live-callout alerts for handlers, dark mode, bigger text, sounds, the filter bug and reverting the 60 s wait.'],
+  ];
+  const lab={ok:'Matches',flag:'Gap',asm:'Assumption'};
+  return issue(4)+ctx('Helen.','Before deciding.','Check what this prototype does and doesn\'t prove.')+
+  `<div class="review"><table><thead><tr><th>Status</th><th>Item</th><th>In this prototype</th></tr></thead><tbody>${rows.map((r,i)=>`<tr style="animation-delay:${i*30}ms"><td><span class="pill ${r[0]}">${lab[r[0]]}</span></td><td><b>${r[1]}</b></td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+// ===== render + events
+function render(){
+  S.seen.add(S.step);
+  document.getElementById('nav').innerHTML=STEPS.map((t,i)=>`<button data-s="${i}" class="${i===S.step?'on':''} ${S.seen.has(i)?'seen':''}" ${i===S.step?'aria-current="step"':''}><span class="n">${S.seen.has(i)&&i!==S.step?'✓':i+1}</span>${t}</button>`).join('');
+  document.getElementById('main').innerHTML=[scene0,scene1,scene2,scene3,scene4][S.step]()+
+    `<div class="foot"><button class="btn ghost" id="prev" ${S.step===0?'disabled':''}>← Back</button><button class="btn go" id="next" ${S.step===4?'disabled':''}>Next scene →</button></div>`;
+  drawChart();
+}
+function tick(){
+  S.ping.left--;
+  if(S.ping.left<=0){finish('missed');return;}
+  const R=22,L=2*Math.PI*R,f=S.ping.left/C.WAIT;
+  document.querySelectorAll('.ringc').forEach(c=>{c.setAttribute('stroke-dashoffset',L*(1-f));c.setAttribute('stroke',f>.33?'#ffd23f':'#ff4d5e');});
+  document.querySelectorAll('.pleft').forEach(b=>b.textContent=S.ping.left);
+  if(S.ping.left===15)document.querySelectorAll('.tile.ping').forEach(t=>t.classList.add('shake'));
+}
+function finish(o){clearInterval(S.timer);S.timer=null;S.ping=null;S.outcome=o;render();}
+function go(n){if(S.timer)finish(S.outcome||'missed');S.step=n;render();window.scrollTo({top:0});}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t||t.disabled)return;
+  if(t.dataset.s!==undefined)return go(+t.dataset.s);
+  if(t.id==='next')return go(S.step+1);
+  if(t.id==='prev')return go(S.step-1);
+  if(t.id==='send'){S.outcome=null;S.ping={left:C.WAIT};render();S.timer=setInterval(tick,1000/C.SPEED);return;}
+  if(t.dataset.a)return finish(t.dataset.a);
+  if(t.id==='rerun'){S.weekRun++;render();return;}
+  if(t.dataset.w){S.way=t.dataset.w;render();return;}
+  if(t.dataset.f){S.fixed=t.dataset.f==='1';render();return;}
+});
+document.addEventListener('keydown',e=>{if(e.target.closest('button'))return;if(e.key==='ArrowRight'&&S.step<4)go(S.step+1);if(e.key==='ArrowLeft'&&S.step>0)go(S.step-1);});
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiet responder: what A sees once the fix is live (low-fi)</title>
+<style>
+  :root{--bg:#f6f6f4;--card:#fff;--ink:#1d1d1b;--muted:#66665f;--line:#d9d9d4;--accent:#2f5fd0;--good:#1f7a4d;--warn:#a15c00;--bad:#b3261e;--band:#e1efe6;--band2:#f7e2df;--hl:#fff6cf}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+  header{padding:14px 20px 10px;background:var(--card);border-bottom:1px solid var(--line)}
+  h1{font-size:18px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:13px;max-width:980px}
+  .sim{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.03em;background:#fff3d6;color:#7a5200;border:1px solid #ecd294;border-radius:4px;padding:0 5px;vertical-align:1px}
+  nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  nav button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;cursor:pointer}
+  nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  main{padding:16px 20px 30px;max-width:1120px}
+  .ctx{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media(max-width:800px){.ctx{grid-template-columns:1fr}}
+  .ctx b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:2px}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:760px){.pair{grid-template-columns:1fr}}
+  .col h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin:0 0 8px;color:var(--muted)}
+  .col.after h2{color:var(--accent)}
+  .phone{border:2px solid var(--ink);border-radius:26px;padding:14px 12px;min-height:330px;background:#fbfbfa;max-width:340px}
+  .col.after .phone{border-color:var(--accent)}
+  .notch{width:80px;height:6px;border-radius:3px;background:var(--ink);margin:0 auto 10px}
+  .appbar{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:10px}
+  .tile{border:1px solid var(--line);border-radius:12px;padding:11px;background:#fff;margin-bottom:8px}
+  .tile.ping{border:2px solid var(--accent)}
+  .tile.new{background:var(--hl);border-color:#e4cf6b}
+  .tag{font-size:10.5px;font-weight:700;color:#7a5200;background:#fde9a6;border-radius:4px;padding:0 5px;margin-left:4px}
+  .big{font-size:16px;font-weight:600}
+  .note{font-size:12.5px;color:var(--muted)}
+  .quiet{color:var(--muted);text-align:center;padding:50px 10px;font-size:14px}
+  .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:8px 0}
+  .bar>div{height:100%;background:var(--accent)}
+  .row{display:flex;gap:8px}
+  button.b{font:inherit;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 12px;cursor:pointer}
+  button.b:hover:not(:disabled){border-color:var(--accent)}
+  button.b:disabled{opacity:.45;cursor:not-allowed}
+  button.p{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .row button.b{flex:1}
+  .under{font-size:13px;margin-top:8px;max-width:340px;border-left:3px solid var(--line);padding:2px 0 2px 9px;color:var(--muted)}
+  .under b{color:var(--ink)}
+  .actions{margin:14px 0 4px;display:flex;gap:8px;flex-wrap:wrap}
+  .strip{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+  .dot{width:16px;height:16px;border-radius:50%;border:1px solid var(--line);background:#eee}
+  .dot.taken{background:var(--good);border-color:var(--good)}
+  .dot.no{background:var(--bad);border-color:var(--bad)}
+  .dot.missed{background:#fff;border:2px solid var(--warn)}
+  .legend{font-size:12px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap}
+  .legend span{display:inline-flex;align-items:center;gap:4px}
+  .legend .dot{width:11px;height:11px}
+  .kip{border:1px dashed var(--line);border-radius:8px;padding:9px;font-size:13.5px;margin-top:10px;max-width:340px;background:#fff}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{font:inherit;font-size:13px;border:0;background:var(--card);padding:6px 11px;cursor:pointer}
+  .seg button.on{background:var(--ink);color:#fff}
+  .ctrls{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:4px 0 10px;font-size:13px}
+  svg text{font:11px system-ui,sans-serif;fill:var(--muted)}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+  table{border-collapse:collapse;width:100%;font-size:13.5px}
+  th,td{text-align:left;border-bottom:1px solid var(--line);padding:7px 6px;vertical-align:top}
+  th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  .pill{font-size:11px;font-weight:700;border-radius:4px;padding:1px 6px;white-space:nowrap}
+  .ok{background:#dff1e6;color:var(--good)} .flag{background:#fde6e3;color:var(--bad)} .asm{background:#fff0cc;color:#7a5200}
+  .foot{display:flex;justify-content:space-between;margin-top:18px}
+</style>
+</head>
+<body>
+<header>
+  <h1>What Responder A sees once the fix is live</h1>
+  <div class="sub">A low-fi click-through for Helen. Each moment puts A's phone <b>today (4.2)</b> next to A's phone <b>after the 4.3 fix</b>. Anything new on screen is highlighted in yellow. A is one of the four responders (A–D) who stopped being pinged after 4.2, with names withheld until the Security Policy 4.1 decision. Anything marked <span class="sim">SIMULATED</span> is made up for the mock-up.</div>
+  <nav id="nav"></nav>
+</header>
+<main id="main"></main>
+
+<script>
+// ---------- constants from the code / data, and flagged placeholders
+const C={TAKE:.08,NO:.12,MISS_TODAY:.12,MISS_FIX:.04 /*placeholder*/,NEUTRAL:.5,FLOOR:.4,REC:.02,
+         RIVAL:.6 /*sim*/,W_PROX:.60,W_ACC:.25,HORIZON:45,PER_DAY:3 /*sim*/,WAIT:60,SPEED:10};
+const RATES={unfixed:{miss:.75,no:.20},fixed:{miss:.13,no:.16}}; // rook.pings since 19 Aug
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+function chance(s){const thr=-C.W_ACC*(s-C.RIVAL)*C.HORIZON/C.W_PROX;return Math.max(0,Math.min(1,(7-thr)/15));}
+
+// ---------- state
+const S={step:0,ping:null,timer:null,outcome:null,way:'floor',fixed:true,weekRun:0};
+const STEPS=['1 · 4.3 ships','2 · A gets a ping','3 · The rest of that week','4 · Weeks later','5 · Checked against the brief'];
+
+// ---------- simulation (seeded so Helen sees stable numbers)
+function simulate(opts){
+  // opts: today(bool), start score, way, fixed, days, seed
+  const r=rng(opts.seed); let s=opts.start, out=[], weeks=[], cur={f:0,t:0};
+  const lo=opts.today?0:(opts.way==='floor'?C.FLOOR:0);
+  const cl=v=>Math.max(lo,Math.min(1,v));
+  for(let d=0;d<opts.days;d++){
+    for(let k=0;k<C.PER_DAY;k++){
+      cur.t++;
+      if(r()>=chance(s)){out.push('other');continue;}
+      cur.f++;
+      const R=RATES[(!opts.today&&opts.fixed)?'fixed':'unfixed'],x=r();
+      const o=x<R.miss?'missed':x<R.miss+R.no?'no':'taken';
+      s=cl(s+(o==='taken'?C.TAKE:o==='no'?-C.NO:-(opts.today?C.MISS_TODAY:C.MISS_FIX)));
+      out.push(o);
+    }
+    if(!opts.today&&opts.way==='recovery'&&s<C.NEUTRAL)s=Math.min(C.NEUTRAL,s+C.REC);
+    if((d+1)%7===0){weeks.push(cur.f/cur.t);cur={f:0,t:0};}
+  }
+  return {out,weeks,score:s};
+}
+function afterPingScore(today){
+  // score just after the step-2 ping. Today A starts at 0 (after the 4.2 misses); after the fix A is reset to 0.5.
+  const o=S.outcome||'missed', s=today?0:C.NEUTRAL;
+  const d=o==='taken'?C.TAKE:o==='no'?-C.NO:-(today?C.MISS_TODAY:C.MISS_FIX);
+  return Math.max(today?0:C.FLOOR,Math.min(1,s+d));
+}
+
+// ---------- pieces
+const phone=(inner,label)=>`<div class="phone"><div class="notch"></div><div class="appbar"><span>Rook Dispatch</span><span>${label||''}</span></div>${inner}</div>`;
+const ctx=(who,when,does)=>`<div class="ctx"><div><b>Who sees it</b>${who}</div><div><b>When</b>${when}</div><div><b>What they do</b>${does}</div></div>`;
+function pingTile(active){
+  const left=S.ping?S.ping.left:C.WAIT;
+  return `<div class="tile ping"><div class="note">New callout · Harborside</div>
+    <div class="big">Flooded underpass, two people stranded <span class="sim">SIMULATED</span></div>
+    <div class="note">About 9 min away</div>
+    <div class="bar"><div class="pbar" style="width:${left/C.WAIT*100}%"></div></div>
+    <div class="note"><span class="pleft">${left}</span> s to answer (runs 10× faster here)</div>
+    <div class="row"><button class="b p" data-a="taken" ${active?'':'disabled'}>Take it</button><button class="b" data-a="no" ${active?'':'disabled'}>Turn down</button></div></div>`;
+}
+function resultTile(today){
+  const o=S.outcome;
+  if(o==='taken') return `<div class="tile"><div class="big">You're on it</div><div class="note">Same as today.</div></div>`;
+  if(o==='no') return `<div class="tile"><div class="big">Turned down</div><div class="note">Same as today. A no still counts in full.</div></div>`;
+  return today
+    ? `<div class="tile"><div class="big">Callout withdrawn</div></div>`
+    : `<div class="tile new"><div class="big">That one went to someone else <span class="tag">NEW</span></div><div>No answer in 60 seconds, so it moved on. <b>A miss doesn't count like a no.</b></div></div>`;
+}
+function underPing(today){
+  const o=S.outcome; if(!o) return '';
+  const s=afterPingScore(today).toFixed(2), c=Math.round(chance(afterPingScore(today))*100);
+  if(today){
+    if(o==='missed') return `<div class="under"><b>Underneath:</b> scored exactly like a no (−0.12). The score stays at ${s}, so A's chance of being asked first is ${c}%. Nobody is told.</div>`;
+    return `<div class="under"><b>Underneath:</b> but A was at score 0, so in reality A <b>wouldn't have been pinged at all</b>. This ping is only here for comparison.</div>`;
+  }
+  if(o==='missed') return `<div class="under"><b>Underneath:</b> a smaller miss penalty (−0.04 <span class="sim">PLACEHOLDER</span>). The score is ${s}, and the chance of being asked first next time is ${c}%.</div>`;
+  return `<div class="under"><b>Underneath:</b> the score is now ${s}, and the chance of being asked first next time is ${c}%.</div>`;
+}
+
+// ---------- steps
+function step0(){
+  const t=simulate({today:true,start:0,days:7,seed:11});
+  return ctx('Responder A, and the other three. Nobody else\'s screen changes until they miss a ping.',
+             'The first Harborside callout after 4.3 ships, with the cause of their misses fixed and their score reset (the brief\'s order).',
+             'Nothing new to learn. The phone simply starts pinging again.')+
+  `<div class="pair">
+    <div class="col"><h2>Today (4.2)</h2>${phone(`<div class="quiet">No callouts.<br><br><span class="note">Last ping: 3 weeks ago <span class="sim">SIMULATED</span></span></div>`,'This week')}
+      <div class="under"><b>Underneath:</b> A's score hit 0 after the 4.2 misses. Simulated week: pinged first on <b>${t.out.filter(x=>x!=='other').length} of ${t.out.length}</b> Harborside callouts. It never recovers on its own.</div></div>
+    <div class="col after"><h2>After the fix (4.3)</h2>${phone(pingTile(false).replace('tile ping','tile ping new'),'Day 1')}
+      <div class="under"><b>Underneath:</b> a one-time reset to 0.5, done <b>only once the cause is fixed</b>. The ping looks exactly like today's. What's new is that it arrives.</div></div>
+  </div>`;
+}
+function step1(){
+  const active=!!S.ping;
+  const done=!!S.outcome;
+  const inner=t=> done?resultTile(t):(active?pingTile(true):`<div class="quiet">Tap "Send the ping" below.</div>`);
+  return ctx('Responder A.','A ping arrives. The 60-second wait is the same as today.',
+             'Take it, turn it down, or let it run out. <b>Try letting it run out</b>, because that\'s what changes.')+
+  `<div class="pair">
+    <div class="col"><h2>Today (4.2)</h2>${phone(inner(true),'Ping')}${underPing(true)}</div>
+    <div class="col after"><h2>After the fix (4.3)</h2>${phone(inner(false),'Ping')}${underPing(false)}</div>
+  </div>
+  <div class="actions"><button class="b p" id="send" ${active?'disabled':''}>${done?'Send another ping':'Send the ping'}</button>
+  <span class="note" style="align-self:center">Your tap applies to both phones, so you can compare what each one shows.</span></div>`;
+}
+function step2(){
+  const o=S.outcome||'missed';
+  const t=simulate({today:true,start:afterPingScore(true),days:7,seed:21+S.weekRun});
+  const a=simulate({today:false,start:afterPingScore(false),way:S.way,fixed:true,days:7,seed:31+S.weekRun});
+  const strip=arr=>`<div class="strip">${arr.map(x=>`<span class="dot ${x==='other'?'':x}" title="${x==='other'?'went to someone else':x}"></span>`).join('')}</div>`;
+  const cnt=arr=>arr.filter(x=>x!=='other').length;
+  const last5=a.out.filter(x=>x!=='other').slice(-5), m=last5.filter(x=>x==='missed').length, tk=last5.filter(x=>x==='taken').length, n=last5.filter(x=>x==='no').length;
+  return ctx('Responder A, and their handler Kip on the console.','The 7 days after that ping (A '+(o==='missed'?'missed':o==='no'?'turned it down':'took it')+').',
+             'A answers pings as they come. Kip can now see why A sits where they do.')+
+  `<div class="pair">
+    <div class="col"><h2>Today (4.2): A's week</h2>${strip(t.out)}<div class="under">Pinged first on <b>${cnt(t.out)} of 21</b> callouts. ${o==='missed'?'The miss cost as much as a no.':''} The score stays at ${t.score.toFixed(2)}.</div>
+      <div class="kip"><b>Kip's console · Responder A</b><br>Available<div class="note">No reason is shown. Kip can't tell A has been shut out.</div></div></div>
+    <div class="col after"><h2>After the fix (4.3): A's week</h2>${strip(a.out)}<div class="under">Pinged first on <b>${cnt(a.out)} of 21</b> callouts. The score is now ${a.score.toFixed(2)}.</div>
+      <div class="kip new" style="background:var(--hl)"><b>Kip's console · Responder A</b> <span class="tag">NEW</span><br>Available · Last ${last5.length} pings: ${tk} taken, ${n} turned down, ${m} missed.<div class="note">${m>n?'Lower in the order because of misses, not no\'s.':'Score-based standing only. Showing an actual rank is still an open question.'}</div></div></div>
+  </div>
+  <div class="legend"><span><i class="dot taken"></i>taken</span><span><i class="dot no"></i>turned down</span><span><i class="dot missed"></i>missed</span><span><i class="dot"></i>went to someone else first (A's phone stays silent)</span></div>
+  <div class="actions"><button class="b" id="rerun">Re-run the week <span class="sim">SIMULATED</span></button>
+  <span class="note" style="align-self:center">After the fix, A answers at the rates the other 12 responders have had since 19 Aug (13% missed, 16% turned down, 71% taken). This assumes the cause is fixed.</span></div>`;
+}
+function step3(){
+  const today=simulate({today:true,start:0,days:42,seed:5}).weeks;
+  const after=simulate({today:false,start:C.NEUTRAL,way:S.way,fixed:S.fixed,days:42,seed:7}).weeks;
+  return ctx('Helen, reading the success measure. A only notices being asked again.','The six weeks after 4.3 ships.',
+             'Check that A gets back to being pinged first, and <b>stays</b> there.')+
+  `<div class="ctrls">
+    <span>Way back (your decision): <span class="seg"><button data-w="floor" class="${S.way==='floor'?'on':''}">Floor 0.4</button><button data-w="recovery" class="${S.way==='recovery'?'on':''}">Gradual recovery</button></span></span>
+    <span>Cause of A's misses: <span class="seg"><button data-f="1" class="${S.fixed?'on':''}">Found and fixed</button><button data-f="0" class="${!S.fixed?'on':''}">Not found (reset anyway)</button></span></span>
+  </div>
+  <div class="panel">
+    <div style="font-weight:600;margin-bottom:4px">Share of Harborside callouts where A is pinged first, by week</div>
+    <svg id="chart" viewBox="0 0 640 230" width="100%" role="img" aria-label="Weekly first-ping share, today versus after the fix"></svg>
+    <div class="note">Green band: A–D's real share before 4.2 (75–85%). Red band: their real share since 4.2 (4–16%). Grey: today. Blue: after the fix <span class="sim">SIMULATED</span>.
+    ${S.fixed?'<br>With the cause fixed, the floor and the gradual recovery give the same result here, because A\'s score never falls to 0.4. The choice matters mainly if the cause isn\'t fixed.':''}${S.fixed?'':'<br><b>With the cause not fixed, A drops back down despite the reset.</b> That\'s why the brief resets only once the cause is found.'}</div>
+  </div>
+  <div class="under" style="max-width:none;margin-top:12px"><b>Success measure (from the brief):</b> responders who had gone quiet are again pinged first on callouts in their home area at their own pre-4.2 rate, and stay there in the weeks after 4.3 ships.</div>`
+  +`<script type="x">${JSON.stringify({today,after})}<\/script>`;
+}
+function drawChart(){
+  const el=document.getElementById('chart'); if(!el) return;
+  const {today,after}=JSON.parse(document.querySelector('script[type=x]').textContent);
+  const W=640,H=230,L=36,R=10,T=10,B=28,ih=H-T-B,iw=W-L-R,y=v=>T+ih*(1-v),slot=iw/6;
+  let s=`<rect x="${L}" y="${y(.85)}" width="${iw}" height="${y(.75)-y(.85)}" fill="var(--band)"/><rect x="${L}" y="${y(.16)}" width="${iw}" height="${y(.04)-y(.16)}" fill="var(--band2)"/>`;
+  [0,.25,.5,.75,1].forEach(v=>s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-4}" y="${y(v)+4}" text-anchor="end">${v*100}%</text>`);
+  for(let i=0;i<6;i++){
+    const x=L+i*slot, bw=slot*.3;
+    [[today[i],'#9a9a94',x+slot*.18],[after[i],'var(--accent)',x+slot*.52]].forEach(([v,c,bx])=>{
+      s+=`<rect x="${bx}" y="${y(v)}" width="${bw}" height="${Math.max(1,y(0)-y(v))}" fill="${c}"/><text x="${bx+bw/2}" y="${y(v)-3}" text-anchor="middle">${Math.round(v*100)}</text>`;});
+    s+=`<text x="${x+slot/2}" y="${H-9}" text-anchor="middle">Week ${i+1}</text>`;
+  }
+  el.innerHTML=s;
+}
+function step4(){
+  const rows=[
+    ['ok','Miss scored apart from a turn-down','Moment 2: a new miss message, and a smaller penalty underneath.'],
+    ['ok','A way back (floor or recovery, Helen\'s call)','Moment 4 toggle. Both options come from the Module 3 analysis.'],
+    ['ok','Reset only once the cause is fixed','Moment 1 assumes the cause is fixed. Moment 4 shows the "not found" case falling back.'],
+    ['ok','The handler card shows why a responder is low','Moment 3, score side only. The brief\'s line "lower in the order for Harborside" implies a rank that doesn\'t exist per area. This is still open.'],
+    ['flag','Unfilled-callout alert (a must-have)','Not shown. It goes to handlers and Support, not to the responder\'s phone. It needs its own mock-up.'],
+    ['flag','"Find the cause" and "tell misses from quiet no\'s" (must-haves)','Investigation work with nothing to show on screen. The prototype assumes both are done.'],
+    ['flag','Earlier version of this prototype','It had a "Your standing" card on the responder\'s phone. That isn\'t in the brief, so it has been removed.'],
+    ['asm','Miss penalty −0.04','A placeholder. The brief sets it only after the quiet-turn-down check.'],
+    ['asm','"Cause fixed" means A answers like the other 12','Unproven. If A\'s phone isn\'t receiving pings, it won\'t receive the new miss message either.'],
+    ['asm','Who is asked first','The 4.2 weights against one rival (score 0.6, random travel edge of −8 to +7 min) and 3 callouts a day. After the fix, A reaches 76–95% from week 2, often <b>above</b> the 75–85% baseline, so the model is probably too generous.'],
+    ['asm','Wording of the miss message','No responder has been interviewed. The wording is untested.'],
+    ['asm','Callout text, distance, "last ping 3 weeks ago"','Made up for the mock-up.'],
+    ['ok','Left out, as the brief says','"Tap if you got this" (nice-to-have), live-callout alerts for handlers, dark mode, bigger text, sounds, the filter bug and reverting the 60 s wait.'],
+  ];
+  const lab={ok:'Matches',flag:'Gap',asm:'Assumption'};
+  return ctx('Helen.','Before deciding.','Check what this prototype does and doesn\'t prove.')+
+  `<div class="panel"><table><tr><th></th><th>Item</th><th>In this prototype</th></tr>${rows.map(r=>`<tr><td><span class="pill ${r[0]}">${lab[r[0]]}</span></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table></div>`;
+}
+
+// ---------- render + events
+function render(){
+  document.getElementById('nav').innerHTML=STEPS.map((t,i)=>`<button data-s="${i}" class="${i===S.step?'on':''}">${t}</button>`).join('');
+  const m=document.getElementById('main');
+  m.innerHTML=[step0,step1,step2,step3,step4][S.step]()+
+    `<div class="foot"><button class="b" id="prev" ${S.step===0?'disabled':''}>← Back</button><button class="b p" id="next" ${S.step===4?'disabled':''}>Next moment →</button></div>`;
+  drawChart();
+}
+function tick(){
+  S.ping.left--;
+  if(S.ping.left<=0){finish('missed');return;}
+  document.querySelectorAll('.pbar').forEach(b=>b.style.width=(S.ping.left/C.WAIT*100)+'%');
+  document.querySelectorAll('.pleft').forEach(b=>b.textContent=S.ping.left);
+}
+function finish(o){clearInterval(S.timer);S.timer=null;S.ping=null;S.outcome=o;render();}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button'); if(!t) return;
+  if(t.dataset.s!==undefined){ if(S.timer)finish(S.outcome||'missed'); S.step=+t.dataset.s; render(); return; }
+  if(t.id==='next'||t.id==='prev'){ if(S.timer)finish('missed'); S.step+=t.id==='next'?1:-1; render(); return; }
+  if(t.id==='send'){ S.outcome=null; S.ping={left:C.WAIT}; render(); S.timer=setInterval(tick,1000/C.SPEED); return; }
+  if(t.dataset.a){ finish(t.dataset.a); return; }
+  if(t.id==='rerun'){ S.weekRun++; render(); return; }
+  if(t.dataset.w){ S.way=t.dataset.w; render(); return; }
+  if(t.dataset.f){ S.fixed=t.dataset.f==='1'; render(); return; }
+});
+render();
+</script>
+</body>
+</html>
