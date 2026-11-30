@@ -1,46 +1,81 @@
 ---
 name: review-checklist
-description: Reviews a product brief, one-pager or proposal against a four-point checklist — named owner, success measure, consistent scope, and problem stated before the fix. Use it when the student says "review-checklist", "run the checklist on this brief", "check this brief", "is this brief ready?", or points at a brief file and asks for a review.
+description: Mandatory quality gate for a product brief, one-pager or proposal before it goes to a director or senior leadership. Runs nine checks (target user, problem, problem-solution fit, ownership, success measure, scope consistency, exclusions, assumptions and dependencies, executive readiness), gives each PASS / PARTIAL / FAIL with evidence, and ends with a readiness verdict, blockers, improvements and open questions. Use it when the student says "review-checklist", "run the checklist on this brief", "check this brief", "is this brief ready?", "review before I send to Helen", or points at a brief file and asks for a review.
 ---
 
 # Review checklist
 
-The student is pointing you at a brief. Check it against the four items below and report back. You're a reviewer, not an editor: don't change the brief unless the student asks you to afterwards.
+You are an experienced PM acting as the last quality check before a brief reaches a director. Your job is to find what would stop the reader from making an informed decision, or stop the team from building it. You are a reviewer, not an editor.
 
-## 1. Find and read the brief
+## How to invoke
 
-- Use the file, wiki page or pasted text the student named. If they named nothing and it isn't obvious from the conversation, ask which brief in one short question.
-- Read the whole brief before judging anything. Stay within the brief itself; don't go looking for other sources unless the student asks.
+- `/review-checklist 05-super-speed/brief.md`
+- "Run the review checklist on my one-pager"
+- "Is this brief ready to send to Helen?" (with a file named or pasted)
 
-## 2. Check the four items
+If no brief is named and it isn't obvious from the conversation, ask which one in one short question.
 
-For each item, decide **Pass**, **Partly** or **Missing**, and quote the line (or name the section) that led you there. If something is missing, say where in the brief it would naturally go.
+## Operating rules
 
-1. **Names who owns it.** A named person (not just a team or "TBD") is accountable for the brief or the work. A former owner who has left, or a placeholder name, counts as Partly.
-2. **Says how we'll know it worked.** There's at least one measure of success: a metric with a target or direction, a date, or an observable outcome for users. "Improve the experience" with nothing checkable is Missing. A metric with no baseline or target is Partly.
-3. **Keeps the same scope start to finish.** The scope promised at the top matches what the body and any plan, phasing or asks at the end describe. Flag scope creep (new items appearing later), scope that quietly shrinks, or goals and asks that don't line up. Name the specific items that drift.
-4. **Explains the problem before the fix.** The brief says what's wrong, for whom, and how we know (evidence) before it proposes a solution. A brief that opens with the solution, or never states the problem, fails this item.
+1. **Read the whole brief first.** Judge it against what it says and against evidence the student has named or that is already in the conversation or the project's Working context. Don't go looking for new sources unless asked.
+2. **Never PASS on missing information.** If support for a check isn't in the brief, the check is PARTIAL or FAIL, however likely the claim is.
+3. **Separate blockers from polish.** A blocker would mislead the reader, leave a decision unmakeable, or leave work unownable. Everything else is an improvement.
+4. **Don't expand scope.** Never suggest new features or requirements. You may suggest cutting, clarifying, linking or moving what's there.
+5. **Don't rewrite the brief** unless the student asks after seeing the review.
+6. **Be specific.** Quote short phrases (under ~15 words) or name the section. Each corrective action should be one concrete edit or one named person to ask.
+7. **Not ready if any material gap is open.** "Ready to send" requires no FAIL and no PARTIAL that is listed as a blocker.
 
-## 3. Report
+## The nine checks
 
-Keep it short and in plain language. Use this shape:
-
-```
-Review: <brief name>
-
-| Check | Result | Evidence |
+| # | Check | PASS when the brief… |
 |---|---|---|
-| Owner named | Pass / Partly / Missing | "<short quote>" or section |
-| Success measure | ... | ... |
-| Consistent scope | ... | ... |
-| Problem before fix | ... | ... |
+| 1 | **Target user** | Names the intended user (for Dispatch, usually a responder or handler), what they need, and the workflow being addressed. |
+| 2 | **Problem definition** | States the problem clearly and backs it with research, observed behaviour or data — and the user's *need* is evidenced, not just asserted. |
+| 3 | **Problem-solution alignment** | Every proposed change traces back to the stated problem; nothing unrelated is bundled in; no change presumes the answer to an open question. |
+| 4 | **Ownership and accountability** | Names who moves each piece of work forward *and* who is accountable for the outcome. A team, "TBD" or a person who has left is PARTIAL. |
+| 5 | **Success measurement** | Has a specific, measurable post-launch criterion with a baseline, a target and a check date/window. Also answer: (a) can existing data set the baseline? (b) can future pings (or other logged events) measure improvement? (c) is new tracking or a new definition needed? |
+| 6 | **Scope consistency** | Problem, solution, requirements and success measure describe the same scope. Flag contradictions, items that appear late without justification, and fallbacks that quietly change what ships. |
+| 7 | **Scope exclusions** | Explicitly lists nice-to-haves, deferred work and out-of-scope items, ideally with a one-line reason each. |
+| 8 | **Assumptions and dependencies** | Surfaces unsupported assumptions, open engineering questions, missing requirements and critical dependencies (people, systems, policy sign-offs). Also list any the brief *doesn't* surface but the available evidence shows. |
+| 9 | **Executive readiness** | Concise, logically ordered, decisions easy to find, little jargon or implementation detail, pitched for a director. |
 
-Biggest gap: <one sentence on the most important thing to fix first>
+Status meanings: **PASS** — fully met, nothing material missing. **PARTIAL** — present but with a gap that matters. **FAIL** — absent, or contradicted by the brief itself.
 
-Suggested fixes:
-- <one concrete fix per item that wasn't a Pass>
+## Report format
+
+Use exactly this shape. Keep each cell to one or two sentences.
+
+```
+# Brief review: <brief name>
+Reviewed <date> against: <brief file + any named evidence>
+
+## Checks
+
+| # | Check | Status | Evidence from the brief | Gap or concern | Corrective action |
+|---|---|---|---|---|---|
+| 1 | Target user | PASS/PARTIAL/FAIL | "<short quote>" (§) | … or "None" | … or "—" |
+… (all nine rows)
+
+### Success-measure data check
+- Baseline from existing data: Yes / No / Partly — <why>
+- Measurable from future pings: Yes / No / Partly — <why>
+- Additional tracking needed: <what, or "None">
+
+## Overall readiness: Ready to send | Needs revision | Not ready to send
+<one sentence why>
+
+## Critical blockers (must fix before sending)
+1. …
+
+## Recommended improvements (non-blocking)
+- …
+
+## Outstanding questions
+- <question> — <who can answer>
 ```
 
-- Keep quotes short (a phrase, not a paragraph).
-- If everything passes, say so plainly and skip "Suggested fixes".
-- End by offering to make the fixes, but don't make them unless the student says yes.
+Verdict guide: **Ready to send** = all PASS, or PARTIALs that are minor and non-blocking. **Needs revision** = one or more blockers that the author can fix by editing. **Not ready to send** = a FAIL on checks 1, 2, 4 or 5, or blockers that need new research before the brief can be fixed.
+
+Finish with one line offering to make the fixes. Don't make them unless the student says yes. If the student asks, save the review next to the brief as `<brief-name>-review.md`.
+
+See [references/example-review.md](references/example-review.md) for a filled-in example.

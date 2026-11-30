@@ -16,25 +16,37 @@
 
 ## 2. What changes for them
 
-**Must-have (one 4.3 package, shipped together so the screens tell the truth):**
+**Must-have (4.3 package).** Every screen states only what is true at the time it ships. Owners marked *proposed* are still to be confirmed with them.
 
-| Change | What the person notices |
-|---|---|
-| **First:** find out why A–D miss 75% even when first in line. **Owner: Wen Li** (backup: Marcus Oyelaran) | Nothing on screen yet, but this decides whether the reset below will hold. |
-| **Also first:** a way to tell a ping that never reached or wasn't seen by the responder from one they saw and let run out (a quiet turn-down). **Owner: Wen Li** | Nothing on screen. We have no evidence yet that A–D's misses aren't quiet turn-downs. Without this, a lighter miss penalty could reward ignoring pings. |
-| Score a miss separately from a turn-down. The miss penalty is set only once the step above shows how many misses are quiet turn-downs | The responder's app says: "That one went to someone else. A miss doesn't count like a no." |
-| A way back: a score floor or a gradual recovery *(your call)* | Nobody drops off the order for good. A floor of 0.4 limits the worst-case rank loss to about 11 minutes of travel time, down from about 19. |
-| The handler's card shows why a responder is low | "Missed 3 of the last 5 pings, so lower in the order for Harborside." Kip can explain both cards. |
-| An alert when a callout goes unfilled | Today nothing tells anyone. Handlers and Support find out before a ticket comes in. |
-| A one-time reset for A–D, **only after we know why they miss** | They get pings again. Without the cause, they miss 75% even when first in line and will drop straight back down. |
+| Change | Owner | What the person notices |
+|---|---|---|
+| **First:** find out why A–D miss 75% even when first in line. | **Wen Li** (backup: Marcus Oyelaran) | Nothing on screen yet, but this decides whether the reset below will hold. |
+| **Also first:** a way to tell a ping that never reached or wasn't seen by the responder from one they saw and let run out (a quiet turn-down). | **Wen Li** | Nothing on screen. We have no evidence yet that A–D's misses aren't quiet turn-downs. Without this, a lighter miss penalty could reward ignoring pings. |
+| Score a miss separately from a turn-down. The miss penalty is set only once the step above shows how many misses are quiet turn-downs. | Wen Li *(proposed)* | If the diagnostic shows most misses are not quiet turn-downs, the responder's app says: "That one went to someone else. A miss doesn't count like a no." If it shows they are, the app just says the callout went to someone else, and no promise is made about the score. |
+| A way back: a score floor or a gradual recovery *(your call)* | Wen Li *(proposed)* | Nobody drops off the order for good. A floor of 0.4 limits the worst-case rank loss to about 11 minutes of travel time, down from about 19. |
+| The handler's card shows why a responder is low | Sofia Marino (design), Marcus Oyelaran (build) *(proposed)* | "Missed 3 of the last 5 pings, so lower in the order for Harborside." Kip can explain both cards. |
+| An alert when a callout goes unfilled | Marcus Oyelaran (build), Nadia Hoffmann (who gets it) *(proposed)* | Today nothing tells anyone. Handlers and Support find out before a ticket comes in. |
+| A one-time reset for A–D, **only after we know why they miss** | Wen Li *(proposed)*, go-ahead from you | They get pings again. Without the cause, they miss 75% even when first in line and will drop straight back down. |
 
-**If the cause isn't found in time for 4.3:** the reset, and the "A–D back to first place" outcome below, move to a later release. The other must-haves still ship.
+**Accountable for the outcome:** Maria Apreza (Dispatch PM). Ravi Menon measures it.
+
+**If the diagnostic isn't done in time for 4.3:**
+- **Still ships:** the floor or recovery, the handler card, and the unfilled-callout alert. None of them depend on why A–D miss.
+- **Ships in a limited form:** misses are recorded separately from turn-downs and shown on the handler card, but they keep the same penalty as a turn-down until the diagnostic sets a new one. The app doesn't say "a miss doesn't count like a no".
+- **Moves to a later release:** the new miss penalty, the A–D reset, and the success measure below, which can't be met without them.
 
 **Nice-to-have (only if 4.3 has room):** a "Tap if you got this" check for responders who keep missing when first in line. It won't affect their score, and it would show us whether pings are reaching their phones.
 
-**Success measure:** We will know the fix worked when responders who had gone quiet are again pinged first on callouts in their home area at their own pre-4.2 rate, and stay there in the weeks after 4.3 ships, compared with their pre-4.2 share (75–85%) and their share since 4.2 (4–16%).
+**Success measure (primary):** A–D miss no more often than the other 12 responders, measured from the ping data. Today A–D miss 75% of pings and the other 12 miss about 11–13%. Getting back to the pre-4.2 2–3% would mean revisiting the 60-second wait, which this brief leaves out.
 
-**Expected outcome:** A–D missing no more often than the other 12 responders (about 11–13% of pings since 19 Aug; 16% across everyone), with a target to agree with Ravi. Getting back to the pre-4.2 2–3% would mean revisiting the 60-second wait, which this brief leaves out. Also unfilled callouts back to about 5.5% (11.1% now), A–D back to first place on most of their home-area callouts (75–85% before 4.2, 4–16% now), and fewer "my phone never goes off" tickets. **When we check:** after 4.3 has been live for a few weeks, with Ravi. The exact window is still to be agreed with him.
+**When we check:** weeks 2–5 after 4.3 ships. Week one after a reset proves nothing, because everyone starts from a fresh score. Ravi checks the numbers against his weekly report.
+
+**Supporting signals** (direction, not pass/fail):
+- A–D are pinged first again on more of their home-area callouts: 75–85% before 4.2, 4–16% now. Because A–D are expected to miss about as often as everyone else (~13%, not 2–3%), we expect a clear recovery but not necessarily a full return. *Home area* (proposed): the area where a responder got most of their pings from 29 Jun to 11 Aug. Marcus to confirm.
+- Unfilled callouts back toward 5.5% (11.1% now).
+- Fewer "my phone never goes off" tickets, counted by Nadia's tag.
+
+Ravi will confirm the exact targets before 4.3 scope is locked.
 
 ## 3. What it leaves out
 

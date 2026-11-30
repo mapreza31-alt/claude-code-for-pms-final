@@ -1,0 +1,1143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rook Dispatch · Restoring the quiet responders · Leadership readout</title>
+<style>
+:root{
+  --ink:#0b1f3a; --ink2:#22344f; --muted:#5d6b7e; --faint:#8a96a6; --line:#dfe4ec; --wash:#f4f6f9; --paper:#ffffff;
+  --accent:#1554d6; --accent-wash:#e8efff; --red:#b4232c; --red-wash:#fbeaea; --green:#13724a; --green-wash:#e5f4ec;
+  --amber:#a86400; --amber-wash:#fff3dc; --violet:#5b3fb8; --violet-wash:#efeafe; --grey-wash:#eef0f3;
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1a2230;font-family:var(--sans);color:var(--ink);overflow:hidden}
+#viewport{position:fixed;inset:0 0 44px 0;display:flex;align-items:center;justify-content:center}
+#stage{width:1280px;height:720px;position:relative;transform-origin:center center;flex:none}
+.slide{position:absolute;inset:0;background:var(--paper);padding:44px 56px 40px;display:none;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.slide.active{display:flex;animation:fade .28s ease}
+@keyframes fade{from{opacity:.0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;display:flex;gap:10px;align-items:center}
+.kicker .appx{color:var(--muted)}
+.title{font-family:var(--serif);font-weight:400;font-size:29px;line-height:1.22;margin:10px 0 0;max-width:1120px;letter-spacing:-.005em}
+.rule{height:2px;background:var(--ink);width:56px;margin:16px 0 20px}
+.body{flex:1;min-height:0;display:flex;gap:28px}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px}
+.src{font-size:11px;color:var(--faint);border-top:1px solid var(--line);padding-top:8px;margin-top:14px;display:flex;justify-content:space-between;gap:20px}
+.src b{color:var(--muted);font-weight:600}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 4px;font-weight:700}
+p,li{font-size:15px;line-height:1.45;margin:0}
+ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:7px}
+.lead{font-size:17px;line-height:1.5;color:var(--ink2)}
+.muted{color:var(--muted)}
+.small{font-size:12.5px;line-height:1.45}
+.card{border:1px solid var(--line);border-radius:6px;padding:14px 16px;background:#fff}
+.card.wash{background:var(--wash);border-color:transparent}
+.card.accent{border-left:4px solid var(--accent)}
+.card.red{border-left:4px solid var(--red)}
+.big{font-family:var(--serif);font-size:40px;line-height:1;color:var(--ink)}
+.stat{padding:9px 14px}.stat .big{font-size:30px}
+.big.red{color:var(--red)}.big.green{color:var(--green)}.big.accent{color:var(--accent)}
+.chip{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:3px;vertical-align:middle;white-space:nowrap}
+.c-val{background:var(--green-wash);color:var(--green)}
+.c-work{background:var(--accent-wash);color:var(--accent)}
+.c-asm{background:var(--amber-wash);color:var(--amber)}
+.c-sim{background:var(--violet-wash);color:var(--violet)}
+.c-ant{background:var(--grey-wash);color:var(--muted)}
+.c-imp{background:var(--red-wash);color:var(--red)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;border-bottom:2px solid var(--ink);padding:6px 8px}
+td{border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:top;line-height:1.38}
+td b{color:var(--ink)}
+.num{font-variant-numeric:tabular-nums}
+.scr{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.scr .card h3{color:var(--accent)}
+.decision{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.decision:last-child{border-bottom:0}
+.dnum{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;flex:1}
+.pillar{border-top:4px solid var(--accent);background:var(--wash);padding:14px;display:flex;flex-direction:column;gap:10px;border-radius:0 0 6px 6px}
+.pillar h4{margin:0;font-family:var(--serif);font-weight:400;font-size:20px}
+.pillar .fixes{font-size:12.5px;color:var(--red);font-weight:600}
+.pillar .item{background:#fff;border-radius:4px;padding:9px 10px;font-size:13px;line-height:1.38}
+.pillar .item .own{display:block;font-size:11.5px;color:var(--muted);margin-top:4px}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--muted);align-items:center;flex-wrap:wrap}
+.sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+svg text{font-family:var(--sans)}
+.storyline{counter-reset:s;display:flex;flex-direction:column;gap:2px}
+.storyline a{display:flex;gap:12px;padding:2px 6px;color:var(--ink);text-decoration:none;font-family:var(--serif);font-size:13px;line-height:1.25;border-radius:4px}
+.storyline a:hover{background:var(--wash)}
+.storyline a span{font-family:var(--sans);font-size:12px;color:var(--accent);font-weight:700;width:22px;flex:none;padding-top:2px}
+/* title slide */
+.cover{background:var(--ink);color:#fff;justify-content:space-between}
+.cover .kicker{color:#9fb7ea}
+.cover h1{font-family:var(--serif);font-weight:400;font-size:46px;line-height:1.15;margin:18px 0 0;max-width:980px}
+.cover .sub{font-size:18px;color:#c7d3ea;margin-top:18px;max-width:900px;line-height:1.5}
+.cover .meta{display:flex;justify-content:space-between;font-size:13px;color:#9fb0cc;border-top:1px solid #2b4266;padding-top:14px}
+/* prototype frame */
+.proto-wrap{flex:1.55;display:flex;flex-direction:column;min-width:0}
+.proto-frame{flex:1;position:relative;border-radius:8px;overflow:hidden;background:#0d1330;border:3px solid #0a0a14;box-shadow:6px 6px 0 #ffd23f}
+.proto-frame iframe{position:absolute;top:0;left:0;border:0;width:125%;height:125%;transform:scale(.8);transform-origin:0 0;background:#0d1330}
+.proto-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.badge-hero{font-family:"Arial Black","Segoe UI Black",Impact,sans-serif;font-size:12px;letter-spacing:.06em;text-transform:uppercase;background:#ffd23f;color:#0a0a14;padding:4px 10px;border:2px solid #0a0a14;transform:rotate(-1.5deg);display:inline-block}
+.btn{font:600 12.5px var(--sans);border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 11px;border-radius:4px;cursor:pointer}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+/* nav bar */
+#bar{position:fixed;left:0;right:0;bottom:0;height:44px;background:#0f1622;color:#c9d3e2;display:flex;align-items:center;gap:10px;padding:0 14px;font-size:13px;z-index:5}
+#bar button{background:transparent;border:1px solid #33425a;color:#e4ebf5;font:600 13px var(--sans);padding:5px 11px;border-radius:4px;cursor:pointer}
+#bar button:hover{background:#1d2a3d}
+#progress{flex:1;height:4px;background:#26324a;border-radius:2px;overflow:hidden;cursor:pointer}
+#progress div{height:100%;background:#6f9bff;width:0;transition:width .25s}
+#count{min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
+#sec{min-width:220px;color:#8fa0b8}
+#toc{position:fixed;right:14px;bottom:54px;width:560px;max-height:75vh;overflow:auto;background:#fff;color:var(--ink);border-radius:8px;box-shadow:0 14px 40px rgba(0,0,0,.45);padding:14px;display:none;z-index:6}
+#toc.open{display:block}
+#toc h3{margin:4px 8px 8px}
+#toc a.cur{background:var(--accent-wash)}
+.hint{font-size:11.5px;color:#7b8aa1}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+<!-- ============ COVER ============ -->
+<section class="slide cover" data-section="Cover">
+  <div>
+    <div class="kicker">Rook Dispatch · Leadership readout · Release 4.3 planning</div>
+    <h1>Four responders have been locked out of work since Release 4.2. A targeted 4.3 package can bring them back. A one-number change won't.</h1>
+    <p class="sub">A recommendation for Helen Achebe, Director of Product, built from the ping data, the routing code, support tickets and handler interviews gathered since 4.2 shipped on 12 August.</p>
+  </div>
+  <div class="meta"><span>Prepared by Maria Apreza, Dispatch PM</span><span>Responders are called A–D until the Security Policy 4.1 ruling on cover names</span><span>Course scenario · fictional data</span></div>
+</section>
+
+<!-- ============ 1. RECOMMENDATION ============ -->
+<section class="slide" data-section="1 · Recommendation">
+  <div class="kicker">1 · Recommendation</div>
+  <h2 class="title">Approve a 4.3 package that finds out why four responders miss, scores misses fairly and gives them a way back. Don't ship the one-number change.</h2>
+  <div class="rule"></div>
+  <div class="body" style="flex-direction:column;gap:18px">
+    <div class="scr">
+      <div class="card"><h3>Situation</h3><p>Release 4.2 (12 Aug) cut the ping wait from 90 to 60 seconds and weighted proximity up. Responders covering wide areas had asked for the ranking change.</p></div>
+      <div class="card red"><h3 style="color:var(--red)">Complication</h3><p>Misses rose from 2.3% to 18% of pings. The code scores a miss like a refusal and never lets the score recover, so four responders fell from ~49 to ~7 pings a week. The headline acceptance rate hides this.</p></div>
+      <div class="card accent"><h3>Resolution</h3><p>Fix the cause first, then score misses apart from refusals, add a way back, and show handlers why a responder is quiet. A reset on its own would not hold: A–D still miss 75% of pings even when ranked first.</p></div>
+    </div>
+    <div style="display:flex;gap:28px;flex:1;min-height:0">
+      <div class="col" style="flex:1.4">
+        <h3>Decisions needed from you</h3>
+        <div class="decision"><div class="dnum">1</div><div><p><b>Ship the 4.3 package instead of the one-number change today.</b> <span class="muted">The quick change puts A–D back on the list. Without the cause, they miss 75% and drop straight back down.</span></p></div></div>
+        <div class="decision"><div class="dnum">2</div><div><p><b>Score floor or gradual recovery.</b> <span class="muted">Once the cause is fixed, both give the same result in our simulation. The choice only matters if the cause isn't found in time.</span></p></div></div>
+        <div class="decision"><div class="dnum">3</div><div><p><b>Can cover names appear in briefs?</b> <span class="muted">Under Security Policy 4.1. Until then responders are A–D.</span></p></div></div>
+      </div>
+      <div class="col" style="flex:1">
+        <h3>Why it matters</h3>
+        <div class="card wash stat"><p><span class="big red">2×</span>&nbsp; the share of callouts going unfilled: 5.5% → 11.1% <span class="chip c-val">Validated</span></p></div>
+        <div class="card wash stat"><p><span class="big red">~7</span>&nbsp; pings a week to A–D combined, down from ~49 <span class="chip c-val">Validated</span></p></div>
+        <div class="card wash stat"><p><span class="big">3×</span>&nbsp; normal callout tickets on 18 Aug; by 26 Aug ⅔ were "my phone never goes off" <span class="chip c-val">Validated</span></p></div>
+      </div>
+    </div>
+  </div>
+  <div class="src"><span><b>Sources:</b> rook.pings and rook.callouts (29 Jun–7 Sep 2026), routing code (history.py, config.py), support tickets, Support's 4.2 thread</span><span>Validated = checked in data or code</span></div>
+</section>
+
+<!-- ============ 2. CASE FOR CHANGE ============ -->
+<section class="slide" data-section="2 · Case for change">
+  <div class="kicker">2 · Case for change</div>
+  <h2 class="title">Since 4.2, four responders have been shut out without refusing more work. Their callouts moved to others, and handlers can't see why.</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="col" style="flex:1.25">
+      <table>
+        <thead><tr><th style="width:24%">Who is affected</th><th>What they experience</th><th style="width:21%">Evidence</th></tr></thead>
+        <tbody>
+          <tr><td><b>Responders A–D</b><br><span class="small muted">Primary user</span></td><td>From ~49 to ~7 pings a week between them. Turn-downs didn't rise; misses did. Their phones go quiet with no explanation and no way back.</td><td><span class="chip c-val">Validated</span><br><span class="small muted">rook.pings</span></td></tr>
+          <tr><td><b>Their peers</b></td><td>The work A–D lost moved to a few others. One handler describes one responder as overloaded while another sits idle.</td><td><span class="chip c-work">Working explanation</span><br><span class="small muted">pings + 1 interview</span></td></tr>
+          <tr><td><b>Handlers</b><br><span class="small muted">e.g. Kip</span></td><td>Two cards tell opposite stories with nothing linking them. Kip "doesn't know what to tell either responder."</td><td><span class="chip c-val">Validated</span><br><span class="small muted">Interview, 4 Sep</span></td></tr>
+          <tr><td><b>Coverage and Support</b></td><td>Unfilled callouts doubled as a share. Callouts needing 3+ pings rose from 12 to 26 in a 40% shorter period. Tickets ran at 3× normal.</td><td><span class="chip c-val">Validated</span><br><span class="small muted">callouts, tickets</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="col" style="flex:.75">
+      <div class="card red"><h3 style="color:var(--red)">Business implication</h3><p>Revenue is priced per <i>active</i> responder. Responders who stop getting work for weeks put that base at risk, and their handlers are the console's main users.</p><p class="small muted" style="margin-top:8px"><span class="chip c-imp">Implication</span> Churn or inactivity has not been measured.</p></div>
+      <div class="card"><h3>Why the usual signals missed it</h3><ul class="small"><li><b>No ticket mentions</b> two of the four. Their drop shows only in the ping data.</li><li>Interviews were about the console redesign. Routing came up only off-topic, and no responder was interviewed.</li><li>The headline acceptance rate climbed back to 73% (next section).</li></ul></div>
+    </div>
+  </div>
+  <div class="src"><span><b>Sources:</b> rook.pings (12 Aug–7 Sep vs 29 Jun–11 Aug), rook.callouts, 147 support tickets, 4 handler interviews (2–5 Sep, run by Sofia Marino)</span><span>A–D are anonymised</span></div>
+</section>
+
+<!-- ============ 3. EVIDENCE: MECHANISM ============ -->
+<section class="slide" data-section="3 · Evidence">
+  <div class="kicker">3 · Evidence · How it happened</div>
+  <h2 class="title">The cause is mechanical. The 60-second wait turned slower answers into misses, and the code penalises a miss exactly like a refusal.</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="col">
+      <h3>Ping outcomes, all responders: before vs after 4.2</h3>
+      <svg viewBox="0 0 520 300" width="100%" height="300" role="img" aria-label="Misses rose from 2.3% to 18.0% of pings; turn-downs fell from 21% to 18%">
+        <g font-size="12" fill="#5d6b7e">
+          <line x1="60" y1="250" x2="500" y2="250" stroke="#0b1f3a"/>
+          <line x1="60" y1="200" x2="500" y2="200" stroke="#dfe4ec"/><text x="52" y="204" text-anchor="end">5%</text>
+          <line x1="60" y1="150" x2="500" y2="150" stroke="#dfe4ec"/><text x="52" y="154" text-anchor="end">10%</text>
+          <line x1="60" y1="100" x2="500" y2="100" stroke="#dfe4ec"/><text x="52" y="104" text-anchor="end">15%</text>
+          <line x1="60" y1="50" x2="500" y2="50" stroke="#dfe4ec"/><text x="52" y="54" text-anchor="end">20%</text>
+          <text x="52" y="254" text-anchor="end">0%</text>
+        </g>
+        <!-- missed: 2.3 -> 18.0 ; scale 10px per % -->
+        <rect x="100" y="227" width="60" height="23" fill="#9fb0cc"/><text x="130" y="220" text-anchor="middle" font-size="13" fill="#0b1f3a">2.3%</text>
+        <rect x="170" y="70" width="60" height="180" fill="#b4232c"/><text x="200" y="63" text-anchor="middle" font-size="15" font-weight="700" fill="#b4232c">18.0%</text>
+        <text x="165" y="272" text-anchor="middle" font-size="13" font-weight="700" fill="#0b1f3a">Missed</text>
+        <!-- turned down: 21 -> 18 -->
+        <rect x="310" y="40" width="60" height="210" fill="#9fb0cc"/><text x="340" y="33" text-anchor="middle" font-size="13" fill="#0b1f3a">21%</text>
+        <rect x="380" y="70" width="60" height="180" fill="#5d6b7e"/><text x="410" y="63" text-anchor="middle" font-size="13" fill="#0b1f3a">18%</text>
+        <text x="375" y="272" text-anchor="middle" font-size="13" font-weight="700" fill="#0b1f3a">Turned down</text>
+        <g font-size="11.5" fill="#5d6b7e"><rect x="100" y="285" width="10" height="10" fill="#9fb0cc"/><text x="115" y="294">Before 4.2</text><rect x="200" y="285" width="10" height="10" fill="#b4232c"/><text x="215" y="294">After 4.2</text></g>
+      </svg>
+      <p class="small"><b>Turn-downs didn't rise, so this isn't responders refusing more work.</b> The whole drop in acceptance is misses. <span class="chip c-val">Validated</span></p>
+    </div>
+    <div class="col">
+      <h3>Inside a single ping</h3>
+      <svg viewBox="0 0 520 170" width="100%" height="170" role="img" aria-label="Turn-downs come within 40 seconds; answers between 60 and 90 seconds used to count as takes and now count as misses">
+        <line x1="20" y1="70" x2="500" y2="70" stroke="#0b1f3a" stroke-width="2"/>
+        <rect x="20" y="52" width="208" height="36" fill="#e5f4ec"/><text x="124" y="75" text-anchor="middle" font-size="12" fill="#13724a" font-weight="700">Turn-downs: always within 40 s</text>
+        <rect x="332" y="52" width="160" height="36" fill="#fbeaea"/><text x="412" y="68" text-anchor="middle" font-size="11.5" fill="#b4232c" font-weight="700">60–90 s: was a take,</text><text x="412" y="82" text-anchor="middle" font-size="11.5" fill="#b4232c" font-weight="700">now a miss</text>
+        <g font-size="11.5" fill="#5d6b7e" text-anchor="middle"><line x1="20" y1="64" x2="20" y2="96" stroke="#0b1f3a"/><text x="20" y="112">0 s</text><line x1="134" y1="88" x2="134" y2="96" stroke="#0b1f3a"/><text x="134" y="112">~22 s median</text><line x1="332" y1="40" x2="332" y2="100" stroke="#b4232c" stroke-width="2.5"/><text x="332" y="118" fill="#b4232c" font-weight="700">60 s · 4.2</text><line x1="492" y1="40" x2="492" y2="100" stroke="#0b1f3a" stroke-dasharray="4 3"/><text x="492" y="118">90 s · before</text></g>
+        <text x="20" y="150" font-size="12" fill="#5d6b7e">The time before the next ping after a miss fell from ~92 s to ~62 s, matching the new wait.</text>
+      </svg>
+      <table>
+        <thead><tr><th>Ping outcome</th><th class="num">Score effect</th><th>Read</th></tr></thead>
+        <tbody>
+          <tr><td>Taken</td><td class="num">+0.08</td><td rowspan="3" class="small">A late answer is penalised like a refusal, and there's no recovery over time or reset. <span class="chip c-val">Code</span></td></tr>
+          <tr><td>Turned down</td><td class="num" style="color:var(--red)">−0.12</td></tr>
+          <tr><td>Missed (wait ran out)</td><td class="num" style="color:var(--red)">−0.12</td></tr>
+        </tbody>
+      </table>
+      <p class="small muted">This answers Marcus's open question from 14 Aug: the code can't tell people who never said no from people who did.</p>
+    </div>
+  </div>
+  <div class="src"><span><b>Sources:</b> rook.pings (outcomes, response times); 00-rook/code/dispatch-routing/history.py and config.py</span><span>"Late answers were takes" is inferred from turn-down timing</span></div>
+</section>
+
+<!-- ============ 4. EVIDENCE: AVERAGE HIDES ============ -->
+<section class="slide" data-section="3 · Evidence">
+  <div class="kicker">3 · Evidence · Why it was missed</div>
+  <h2 class="title">The headline acceptance rate disguised it. It "recovered" to 73% while A–D fell from ~49 to ~7 pings a week.</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="col" style="flex:1.3">
+      <h3>Weekly acceptance rate, all responders</h3>
+      <svg viewBox="0 0 640 320" width="100%" height="320" role="img" aria-label="Acceptance 75 to 78 percent before 4.2, 54 percent in release week, then 66, 67 and 73 percent">
+        <g font-size="12" fill="#5d6b7e">
+          <line x1="50" y1="270" x2="620" y2="270" stroke="#0b1f3a"/>
+          <line x1="50" y1="210" x2="620" y2="210" stroke="#dfe4ec"/><text x="42" y="214" text-anchor="end">60%</text>
+          <line x1="50" y1="150" x2="620" y2="150" stroke="#dfe4ec"/><text x="42" y="154" text-anchor="end">70%</text>
+          <line x1="50" y1="90" x2="620" y2="90" stroke="#dfe4ec"/><text x="42" y="94" text-anchor="end">80%</text>
+          <text x="42" y="274" text-anchor="end">50%</text>
+        </g>
+        <!-- y = 270 - (v-50)*6 -->
+        <rect x="60" y="102" width="220" height="18" fill="#e8efff"/>
+        <text x="170" y="96" text-anchor="middle" font-size="12.5" fill="#1554d6" font-weight="700">75–78% every week</text>
+        <text x="170" y="292" text-anchor="middle" font-size="12" fill="#5d6b7e">29 Jun – 11 Aug</text>
+        <line x1="300" y1="60" x2="300" y2="270" stroke="#b4232c" stroke-dasharray="4 3"/><text x="304" y="70" font-size="11.5" fill="#b4232c" font-weight="700">4.2 ships · 12 Aug</text>
+        <polyline points="280,111 340,246 430,174 520,168 600,132" fill="none" stroke="#0b1f3a" stroke-width="2.5"/>
+        <g font-size="13" fill="#0b1f3a" font-weight="700" text-anchor="middle">
+          <circle cx="340" cy="246" r="5" fill="#b4232c"/><text x="362" y="258" fill="#b4232c">54%</text>
+          <circle cx="430" cy="174" r="5" fill="#0b1f3a"/><text x="430" y="164">66%</text>
+          <circle cx="520" cy="168" r="5" fill="#0b1f3a"/><text x="520" y="158">67%</text>
+          <circle cx="600" cy="132" r="5" fill="#0b1f3a"/><text x="600" y="122">73%</text>
+        </g>
+        <g font-size="12" fill="#5d6b7e" text-anchor="middle"><text x="340" y="292">12 Aug</text><text x="430" y="292">19 Aug</text><text x="520" y="292">26 Aug</text><text x="600" y="292">2 Sep</text></g>
+        <text x="460" y="316" text-anchor="middle" font-size="12" fill="#5d6b7e" font-style="italic">Looks like a recovery…</text>
+      </svg>
+    </div>
+    <div class="col" style="flex:.9">
+      <h3>…but pings to A–D combined, per week</h3>
+      <svg viewBox="0 0 400 250" width="100%" height="250" role="img" aria-label="Pings to A to D fell from about 49 to about 7 per week">
+        <line x1="30" y1="210" x2="380" y2="210" stroke="#0b1f3a"/>
+        <rect x="70" y="40" width="100" height="170" fill="#9fb0cc"/><text x="120" y="30" text-anchor="middle" font-size="22" font-family="Georgia,serif" fill="#0b1f3a">~49</text>
+        <rect x="230" y="186" width="100" height="24" fill="#b4232c"/><text x="280" y="176" text-anchor="middle" font-size="22" font-family="Georgia,serif" fill="#b4232c">~7</text>
+        <g font-size="12" fill="#5d6b7e" text-anchor="middle"><text x="120" y="230">Before 4.2</text><text x="280" y="230">From 19 Aug</text></g>
+      </svg>
+      <div class="card accent"><p class="small"><b>Implication for how we monitor:</b> ask for totals first, then break them down by responder and by day. The rows show the jump starting on 12 Aug, misses rising before the pings fell, and the four still shut out while their work moved to others. <span class="chip c-val">Validated</span></p></div>
+      <p class="small muted">Priya's view that this was "the usual August dip" doesn't fit the data: the week of 3 Aug was the best on record. Earlier years can't be checked, because the data starts on 29 Jun.</p>
+    </div>
+  </div>
+  <div class="src"><span><b>Sources:</b> rook.pings weekly roll-up (29 Jun–7 Sep 2026). The week of 2 Sep is partial (to 7 Sep).</span><span>Not yet checked against Ravi Menon's official weekly report</span></div>
+</section>
+
+<!-- ============ 5. EVIDENCE: RESET WON'T HOLD ============ -->
+<section class="slide" data-section="3 · Evidence">
+  <div class="kicker">3 · Evidence · Why a quick fix won't hold</div>
+  <h2 class="title">A score reset alone won't hold. The score has no way back, and A–D still miss 75% of pings even when ranked first, for a reason we don't know yet.</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="col">
+      <h3>Share of pings missed</h3>
+      <svg viewBox="0 0 520 260" width="100%" height="260" role="img" aria-label="A to D missed 3 percent before, 50 percent in release week, 75 percent after; the other 12 missed 2, 16 and 13 percent">
+        <g font-size="12" fill="#5d6b7e">
+          <line x1="50" y1="220" x2="500" y2="220" stroke="#0b1f3a"/>
+          <line x1="50" y1="155" x2="500" y2="155" stroke="#dfe4ec"/><text x="42" y="159" text-anchor="end">25%</text>
+          <line x1="50" y1="90" x2="500" y2="90" stroke="#dfe4ec"/><text x="42" y="94" text-anchor="end">50%</text>
+          <line x1="50" y1="25" x2="500" y2="25" stroke="#dfe4ec"/><text x="42" y="29" text-anchor="end">75%</text>
+          <text x="42" y="224" text-anchor="end">0%</text>
+        </g>
+        <!-- h = v*2.6 -->
+        <g>
+          <rect x="80" y="212" width="42" height="8" fill="#b4232c"/><rect x="126" y="215" width="42" height="5" fill="#9fb0cc"/>
+          <text x="101" y="205" text-anchor="middle" font-size="12" fill="#b4232c" font-weight="700">3%</text><text x="147" y="208" text-anchor="middle" font-size="12" fill="#5d6b7e">2%</text>
+          <rect x="230" y="90" width="42" height="130" fill="#b4232c"/><rect x="276" y="178" width="42" height="42" fill="#9fb0cc"/>
+          <text x="251" y="83" text-anchor="middle" font-size="12" fill="#b4232c" font-weight="700">50%</text><text x="297" y="171" text-anchor="middle" font-size="12" fill="#5d6b7e">16%</text>
+          <rect x="380" y="25" width="42" height="195" fill="#b4232c"/><rect x="426" y="186" width="42" height="34" fill="#9fb0cc"/>
+          <text x="401" y="18" text-anchor="middle" font-size="13" fill="#b4232c" font-weight="700">75%</text><text x="447" y="179" text-anchor="middle" font-size="12" fill="#5d6b7e">13%</text>
+        </g>
+        <g font-size="12" fill="#0b1f3a" text-anchor="middle" font-weight="600"><text x="124" y="240">Before 4.2</text><text x="274" y="240">12–18 Aug</text><text x="424" y="240">From 19 Aug</text></g>
+        <g font-size="11.5" fill="#5d6b7e"><rect x="80" y="248" width="10" height="10" fill="#b4232c"/><text x="95" y="257">Responders A–D</text><rect x="210" y="248" width="10" height="10" fill="#9fb0cc"/><text x="225" y="257">Other 12 responders</text></g>
+      </svg>
+      <div class="card red"><p class="small"><b>Even when ranked first from 19 Aug, A–D miss 75% of pings; the others miss 16%.</b> Reset their scores without fixing the cause and they fall straight back. <span class="chip c-val">Validated</span></p></div>
+    </div>
+    <div class="col">
+      <h3>The score trap</h3>
+      <svg viewBox="0 0 520 150" width="100%" height="150" role="img" aria-label="Nine misses take a score from 1.0 to 0; thirteen takes in a row are needed to climb back, but an unpinged responder can't take anything">
+        <defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0b1f3a"/></marker></defs>
+        <rect x="10" y="20" width="130" height="56" rx="5" fill="#e8efff"/><text x="75" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="#1554d6">Score 1.0</text><text x="75" y="62" text-anchor="middle" font-size="11.5" fill="#5d6b7e">top of the order</text>
+        <line x1="140" y1="40" x2="370" y2="40" stroke="#b4232c" stroke-width="2" marker-end="url(#ah)"/><text x="255" y="32" text-anchor="middle" font-size="12" fill="#b4232c" font-weight="700">9 misses</text>
+        <rect x="375" y="20" width="135" height="56" rx="5" fill="#fbeaea"/><text x="442" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="#b4232c">Score 0</text><text x="442" y="62" text-anchor="middle" font-size="11.5" fill="#5d6b7e">rarely pinged</text>
+        <line x1="370" y1="64" x2="145" y2="64" stroke="#0b1f3a" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ah)"/><text x="255" y="82" text-anchor="middle" font-size="12" fill="#0b1f3a">13 takes in a row to climb back</text>
+        <text x="255" y="112" text-anchor="middle" font-size="12.5" fill="#b4232c" font-weight="700">…but a responder who isn't pinged can't take anything.</text>
+        <text x="255" y="134" text-anchor="middle" font-size="11.5" fill="#5d6b7e">No recovery over time and no reset in the code.</text>
+      </svg>
+      <div class="card wash"><p class="small"><b>The score, not travel time, pushed them down.</b> A–D's share of first place on home-area callouts fell from <b>75–85%</b> to <b>4–16%</b>, while other responders held steady. <span class="chip c-val">Validated</span></p></div>
+      <div class="card"><h3>Possible causes of the 75% miss rate</h3><p class="small">Slow answers in the 60–90 s window · pings not reaching the phone · wrong availability. <span class="chip c-asm">Unconfirmed</span> Wen Li to determine.</p></div>
+    </div>
+  </div>
+  <div class="src"><span><b>Sources:</b> rook.pings split 29 Jun–11 Aug / 12–18 Aug / 19 Aug–7 Sep; score arithmetic from history.py (cap 1.0, floor 0)</span><span>Why the four were pushed down first is a working explanation, not yet confirmed by Wen</span></div>
+</section>
+
+<!-- ============ 6. SOLUTION ============ -->
+<section class="slide" data-section="4 · Solution">
+  <div class="kicker">4 · Solution · The 4.3 package</div>
+  <h2 class="title">The package fixes the cause first, then scores misses fairly, gives responders a way back and shows handlers why.</h2>
+  <div class="rule"></div>
+  <div class="body" style="flex-direction:column;gap:12px">
+    <div class="pillars">
+      <div class="pillar"><h4>1 · Diagnose</h4><div class="fixes">Fixes: we don't know why A–D miss 75%</div>
+        <div class="item">Find out why A–D miss even when ranked first<span class="own">Wen Li · backup Marcus Oyelaran</span></div>
+        <div class="item">Tell a ping that never arrived or wasn't seen from one that was seen and left to run out (a quiet turn-down)<span class="own">Wen Li</span></div>
+      </div>
+      <div class="pillar"><h4>2 · Score fairly</h4><div class="fixes">Fixes: a miss costs the same as a no</div>
+        <div class="item">Score a miss separately from a turn-down. The penalty is set only after step 1 shows how many misses are quiet turn-downs<span class="own">Wen Li (proposed)</span></div>
+      </div>
+      <div class="pillar"><h4>3 · Way back</h4><div class="fixes">Fixes: no route back once a responder stops being pinged</div>
+        <div class="item">A score floor or a gradual recovery <i>(decision 2)</i><span class="own">Wen Li (proposed)</span></div>
+        <div class="item">A one-time reset for A–D, <b>only once the cause is known</b><span class="own">Wen Li (proposed) · your go-ahead</span></div>
+      </div>
+      <div class="pillar"><h4>4 · Make it visible</h4><div class="fixes">Fixes: nobody can see any of this</div>
+        <div class="item">The handler card shows why a responder is low: "Missed 3 of the last 5 pings…"<span class="own">Sofia Marino · Marcus Oyelaran (proposed)</span></div>
+        <div class="item">An alert when a callout goes unfilled (today nothing tells anyone)<span class="own">Marcus Oyelaran · Nadia Hoffmann (proposed)</span></div>
+        <div class="item">The responder app explains a miss. It promises "a miss doesn't count like a no" only if step 1 bears that out<span class="own">Sofia Marino (proposed)</span></div>
+      </div>
+    </div>
+    <p class="small muted"><b>Sequencing:</b> 1 → 2 → reset. The floor or recovery, the handler card and the alert don't wait on step 1. <b>Nice-to-have if 4.3 has room:</b> a "Tap if you got this" check, which doesn't affect the score and would show whether pings are reaching phones.</p>
+  </div>
+  <div class="src"><span><b>Source:</b> 05-super-speed/brief.md (must-haves and owners)</span><span>"Proposed" = owner not yet confirmed with the person</span></div>
+</section>
+
+<!-- ============ 7. PROTOTYPE ============ -->
+<section class="slide" data-section="4 · Solution">
+  <div class="kicker">4 · Solution · Future-state experience</div>
+  <h2 class="title">After the fix, a responder who misses a ping is told what happened, not silently punished, and gets back into rotation.</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="proto-wrap">
+      <div class="proto-bar"><span class="badge-hero">Live prototype · Responder A's phone</span><span><button class="btn" id="protoReset">Restart</button> <button class="btn" id="protoPop">Open full size ↗</button></span></div>
+      <div class="proto-frame"><iframe id="protoFrame" title="Interactive prototype: what Responder A sees once the fix is live"></iframe></div>
+    </div>
+    <div class="col" style="flex:.62">
+      <h3>What changes for the responder</h3>
+      <ul class="small">
+        <li><b>The ping:</b> a visible countdown. If time runs out, the app says the callout went to someone else and what that means for their score.</li>
+        <li><b>The week after:</b> pings come back instead of drying up, because a miss no longer pushes them off the order for good.</li>
+        <li><b>Weeks later:</b> A stays in rotation <i>if</i> the cause of their misses is fixed. Scene 4 lets you switch that off.</li>
+      </ul>
+      <p class="small"><b>Try it:</b> step through the five scenes. In scene 4, compare floor with recovery, with the cause fixed and not fixed. That's decision 2.</p>
+      <div class="card wash"><p class="small"><span class="chip c-sim">Simulated</span> Timings and ranking are illustrative; it assumes an unconfirmed ~68 s answer time. It shows the best case: "a miss doesn't count like a no" ships only if the diagnosis supports it. Its "six weeks" predates the weeks 2–5 measure.</p></div>
+    </div>
+  </div>
+  <div class="src"><span><b>Source:</b> 05-super-speed/prototype.html (hi-fi, five scenes), embedded in full</span><span>Click inside the prototype to use it; arrow keys then control the prototype, not the deck</span></div>
+</section>
+
+<!-- ============ 8. SUCCESS ============ -->
+<section class="slide" data-section="5 · Value & scope">
+  <div class="kicker">5 · Value and scope · Success measure</div>
+  <h2 class="title">Success means A–D miss no more often than their peers, measured from existing ping data in the five weeks after 4.3 ships.</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="col" style="flex:.9">
+      <div class="card accent" style="padding:18px 20px">
+        <h3>Primary measure</h3>
+        <p class="lead">Share of pings that A–D miss, compared with the other 12 responders</p>
+        <div style="display:flex;align-items:flex-end;gap:26px;margin-top:14px">
+          <div><div class="big red">75%</div><p class="small muted">A–D today<br>(from 19 Aug)</p></div>
+          <div style="font-size:28px;color:var(--faint);padding-bottom:16px">→</div>
+          <div><div class="big green">≈ peers</div><p class="small muted">other 12 today:<br>~11–13%</p></div>
+        </div>
+        <p class="small" style="margin-top:12px"><b>When:</b> weeks 2–5 after 4.3 ships. Week one proves nothing, because A–D start from a fresh score after the reset. <b>Who:</b> Ravi Menon checks it against his weekly report.</p>
+      </div>
+      <p class="small muted"><b>Why not back to the 2–3% A–D missed before 4.2?</b> At a 60 s wait, even unaffected responders miss ~13%. Getting back to 2–3% would mean revisiting the wait, which is out of scope.</p>
+    </div>
+    <div class="col" style="flex:1.1">
+      <h3>Supporting signals (direction, not pass/fail)</h3>
+      <table>
+        <thead><tr><th>Signal</th><th class="num">Before 4.2</th><th class="num">Now</th><th>Expected direction</th></tr></thead>
+        <tbody>
+          <tr><td>A–D first in line on home-area callouts</td><td class="num">75–85%</td><td class="num">4–16%</td><td>Clear recovery, maybe not a full return <span class="chip c-ant">Anticipated</span></td></tr>
+          <tr><td>Unfilled callouts (share)</td><td class="num">5.5%</td><td class="num">11.1%</td><td>Back toward 5.5% <span class="chip c-ant">Anticipated</span></td></tr>
+          <tr><td>"My phone never goes off" tickets</td><td class="num">—</td><td class="num">30 since 29 Jun</td><td>Fewer <span class="chip c-ant">Anticipated</span></td></tr>
+        </tbody>
+      </table>
+      <h3 style="margin-top:6px">Can we measure it?</h3>
+      <table class="small">
+        <tbody>
+          <tr><td style="width:34%"><b>Baseline from existing data</b></td><td><span class="chip c-val">Yes</span> Miss rates for A–D and the other 12 come straight from rook.pings.</td></tr>
+          <tr><td><b>Measurable from future pings</b></td><td><span class="chip c-val">Yes</span> Every ping's outcome is logged. A–D's small numbers make single weeks noisy.</td></tr>
+          <tr><td><b>New tracking or definitions</b></td><td><span class="chip c-asm">Needed</span> A stored "home area" definition, a ticket tag for quiet phones, and a way to tell unseen pings from ignored ones.</td></tr>
+        </tbody>
+      </table>
+      <p class="small muted">Targets and minimum sample size are to be confirmed with Ravi before 4.3 scope is locked.</p>
+    </div>
+  </div>
+  <div class="src"><span><b>Sources:</b> rook.pings, rook.callouts, support tickets (147, 29 Jun–7 Sep); 05-super-speed/brief.md</span><span>Numbers come from our pull of the ping data, not yet reconciled with the official weekly report</span></div>
+</section>
+
+<!-- ============ 9. SCOPE ============ -->
+<section class="slide" data-section="5 · Value & scope">
+  <div class="kicker">5 · Value and scope · What we leave out</div>
+  <h2 class="title">The package deliberately leaves the 4.2 ranking change and the 60-second wait alone, and keeps console and Supply work out of scope.</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="col">
+      <table>
+        <thead><tr><th style="width:30%">Excluded</th><th>Why</th><th style="width:24%">Where it goes instead</th></tr></thead>
+        <tbody>
+          <tr><td><b>Reverting the 60 s wait or the ranking change</b></td><td>Responders covering wide areas asked for the ranking change. Reverting trades one unhappy group for another, and the miss penalty, not the wait itself, is what locks people out.</td><td>Not planned</td></tr>
+          <tr><td><b>The one-number change on its own</b></td><td>It puts A–D back on the list, but without the cause they drop straight back, and nobody would see that anything changed.</td><td>Folded into the package (pillar 2)</td></tr>
+          <tr><td><b>Telling handlers when a callout is live</b></td><td>A real need (Dot, Ambrose), but it's a handler workflow, not routing.</td><td>Handler phone app (Q4, Sofia exploring)</td></tr>
+          <tr><td><b>Console polish</b>: dark mode, bigger text, a sound per responder, a tag legend</td><td>These came up in interviews but don't affect who gets pinged.</td><td>Console backlog</td></tr>
+          <tr><td><b>The saved-filter reset bug</b></td><td>12 real problem tickets, but filters don't affect pings.</td><td>Separate fix</td></tr>
+          <tr><td><b>Supply maintenance tickets; Availability Confidence</b></td><td>No evidence either is linked to this problem.</td><td>Supply owner; your Q3 commitments review</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="src"><span><b>Sources:</b> 05-super-speed/brief.md §3; interviews (2–5 Sep); support tickets; routing code (filters don't affect pings)</span><span>&nbsp;</span></div>
+</section>
+
+<!-- ============ 10. OWNERSHIP ============ -->
+<section class="slide" data-section="6 · Execution">
+  <div class="kicker">6 · Execution · Ownership</div>
+  <h2 class="title">The diagnosis has a named owner. The other owners are proposed and need confirming before 4.3 scope is locked.</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="col" style="flex:1.35">
+      <table>
+        <thead><tr><th>Workstream</th><th>Owner</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Why A–D miss; unseen vs ignored pings</td><td>Wen Li (backup Marcus Oyelaran)</td><td><span class="chip c-val">Named in brief</span></td></tr>
+          <tr><td>Separate miss scoring; floor or recovery; A–D reset</td><td>Wen Li</td><td><span class="chip c-asm">Proposed</span></td></tr>
+          <tr><td>Handler card and responder app screens</td><td>Sofia Marino (design), Marcus Oyelaran (build)</td><td><span class="chip c-asm">Proposed</span></td></tr>
+          <tr><td>Unfilled-callout alert</td><td>Marcus Oyelaran (build), Nadia Hoffmann (who receives it)</td><td><span class="chip c-asm">Proposed</span></td></tr>
+          <tr><td>Sizing and dating 4.3</td><td>Marcus Oyelaran</td><td><span class="chip c-val">Named in brief</span></td></tr>
+          <tr><td>Measuring success</td><td>Ravi Menon</td><td><span class="chip c-val">Named in brief</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="col" style="flex:.65">
+      <div class="card accent"><h3>Accountable for the outcome</h3><p class="lead"><b>Maria Apreza</b>, Dispatch PM</p></div>
+      <div class="card"><h3>Decides</h3><p><b>Helen Achebe</b>: package vs quick change, floor vs recovery, cover names, and the go-ahead for the A–D reset.</p></div>
+      <div class="card red"><h3 style="color:var(--red)">Concentration risk</h3><p class="small">Wen is on five of the seven must-haves, including the diagnosis everything waits on. She is also the only source on how the ranking works; nothing about it is written down.</p></div>
+    </div>
+  </div>
+  <div class="src"><span><b>Sources:</b> 05-super-speed/brief.md; Team directory (rook-wiki)</span><span>&nbsp;</span></div>
+</section>
+
+<!-- ============ 11. RISKS ============ -->
+<section class="slide" data-section="6 · Execution">
+  <div class="kicker">6 · Execution · Dependencies and risks</div>
+  <h2 class="title">One unknown drives most of the risk: why A–D miss. The plan says what still ships if it isn't resolved in time for 4.3.</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="col" style="flex:.9">
+      <h3>If the diagnosis isn't done for 4.3</h3>
+      <div class="card" style="border-left:4px solid var(--green)"><p class="small"><b>Still ships:</b> the handler card, the unfilled-callout alert, and the floor or recovery.</p></div>
+      <div class="card" style="border-left:4px solid var(--amber)"><p class="small"><b>Ships in a limited form:</b> misses are recorded and shown separately from turn-downs but keep the same penalty. The app makes no "doesn't count like a no" promise.</p></div>
+      <div class="card" style="border-left:4px solid var(--red)"><p class="small"><b>Moves to a later release:</b> the new miss penalty, the A–D reset and the primary success measure.</p></div>
+      <p class="small muted"><span class="chip c-imp">Implication</span> In this case a floor or recovery keeps A–D in rotation while they may still miss ~75%, so unfilled callouts may not improve. This is the only scenario where decision 2 matters.</p>
+    </div>
+    <div class="col" style="flex:1.1">
+      <h3>Open dependencies</h3>
+      <table class="small">
+        <thead><tr><th>Risk or dependency</th><th>Effect if unresolved</th><th>Who</th></tr></thead>
+        <tbody>
+          <tr><td>A lighter miss penalty could reward ignoring pings</td><td>Penalty can't be set safely</td><td>Wen (diagnosis)</td></tr>
+          <tr><td>Phone push, availability lookup and travel time aren't in our copy of the code</td><td>Diagnosis and sizing are uncertain</td><td>Wen / Marcus</td></tr>
+          <tr><td>Scores live in program memory and may reset on restart <span class="chip c-asm">Unconfirmed</span></td><td>The reset and floor may behave differently from the model</td><td>Wen</td></tr>
+          <tr><td>Our numbers aren't reconciled with the official weekly report</td><td>Baseline could shift</td><td>Ravi</td></tr>
+          <tr><td>"Home area" and "unfilled" have no agreed definition</td><td>Supporting signal and alert can't be built</td><td>Marcus / Nadia</td></tr>
+          <tr><td>No responder has been interviewed</td><td>The responder's need is inferred from data and handlers</td><td>Sofia / Maria</td></tr>
+          <tr><td>Size and date of 4.3 unknown</td><td>Package may not fit</td><td>Marcus</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="src"><span><b>Sources:</b> 05-super-speed/brief.md; brief-review.md (second review); Module 4 code reading</span><span>&nbsp;</span></div>
+</section>
+
+<!-- ============ 12. NEXT STEPS ============ -->
+<section class="slide" data-section="6 · Execution">
+  <div class="kicker">6 · Execution · Next steps</div>
+  <h2 class="title">Your three decisions today let 4.3 planning start. Six actions follow, and the diagnosis comes first.</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="col" style="flex:.8">
+      <h3>Decisions requested</h3>
+      <div class="decision"><div class="dnum">1</div><p><b>Approve the 4.3 package</b> instead of the one-number change.</p></div>
+      <div class="decision"><div class="dnum">2</div><p><b>Floor or gradual recovery.</b> A floor caps the worst rank loss at about 11 minutes of travel time (versus ~19 today). Recovery from zero takes about 25 days. They differ only if the cause isn't found.</p></div>
+      <div class="decision"><div class="dnum">3</div><p><b>Cover names in briefs</b> under Security Policy 4.1.</p></div>
+    </div>
+    <div class="col" style="flex:1.2">
+      <h3>Actions</h3>
+      <table>
+        <thead><tr><th style="width:4%">#</th><th>Action</th><th style="width:20%">Owner</th><th style="width:28%">Unblocks</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Send Wen the 10 questions. Q1–2 first: typical answer times, and when the 60 s clock starts</td><td>Maria → Wen</td><td>The diagnosis; the penalty; the reset</td></tr>
+          <tr><td>2</td><td>Locate the phone-push, availability and travel-time code; size the package</td><td>Marcus</td><td>4.3 fit and date</td></tr>
+          <tr><td>3</td><td>Reconcile the ping numbers with the weekly report; set the target and sample size</td><td>Ravi</td><td>The success measure</td></tr>
+          <tr><td>4</td><td>Confirm the proposed owners</td><td>Maria</td><td>Delivery</td></tr>
+          <tr><td>5</td><td>Define "unfilled" and who gets the alert; start the quiet-phone ticket tag</td><td>Nadia / Marcus</td><td>The alert; supporting signal</td></tr>
+          <tr><td>6</td><td>Design the handler card and responder message</td><td>Sofia</td><td>Pillar 4</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="src"><span><b>Sources:</b> 05-super-speed/brief.md; Module 4 questions for Wen; score arithmetic (history.py)</span><span>No dates are given: 4.3's date isn't set yet</span></div>
+</section>
+
+<!-- ============ APPENDIX DIVIDER + STORYLINE ============ -->
+<section class="slide" data-section="Appendix">
+  <div class="kicker"><span class="appx">Appendix</span></div>
+  <h2 class="title">The slide titles tell the story on their own. Supporting detail follows.</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="col"><h3>Storyline</h3><div class="storyline" id="storyMain"></div></div>
+    <div class="col" style="flex:.7"><h3>Appendix</h3><div class="storyline" id="storyAppx"></div>
+      <div class="card wash" style="margin-top:10px"><h3>Label key</h3><p class="small"><span class="chip c-val">Validated</span> checked in data or code · <span class="chip c-work">Working explanation</span> consistent with data, not confirmed by engineering · <span class="chip c-asm">Assumption</span> unconfirmed input · <span class="chip c-sim">Simulated</span> model output · <span class="chip c-ant">Anticipated</span> expected outcome · <span class="chip c-imp">Implication</span> our inference</p></div>
+    </div>
+  </div>
+  <div class="src"><span>Click a title to jump to it</span><span>&nbsp;</span></div>
+</section>
+
+<!-- A1 -->
+<section class="slide" data-section="Appendix">
+  <div class="kicker"><span class="appx">Appendix A1 · Evidence base</span></div>
+  <h2 class="title">The findings rest on four sources, each with known limits.</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="col">
+      <table>
+        <thead><tr><th>Source</th><th>Coverage</th><th>Used for</th><th>Limits</th></tr></thead>
+        <tbody>
+          <tr><td><b>rook-database</b> (pings, callouts, support_tickets, responders, handlers)</td><td>29 Jun–7 Sep 2026; ~1,696 pings, ~1,319 callouts</td><td>Miss and turn-down rates, per-responder trends, unfilled callouts</td><td>No data before 29 Jun; recent-acceptance scores aren't stored; time-to-accept and coverage gap can't be computed</td></tr>
+          <tr><td><b>Support tickets</b></td><td>147 tickets, 29 Jun–7 Sep</td><td>Timing and themes: 30 quiet phone, 16 gone before answering</td><td>Many near-identical pairs; no ticket mentions two of the four</td></tr>
+          <tr><td><b>Handler interviews</b></td><td>4 (Dot, Ambrose, Halloran, Kip), 2–5 Sep, run by Sofia Marino</td><td>Handler experience; the opposite-cards problem</td><td>Run for the console redesign; routing came up off-topic; no responders interviewed</td></tr>
+          <tr><td><b>Routing code</b> (00-rook/code/dispatch-routing)</td><td>offer.py, routing.py, history.py, config.py, availability.py</td><td>Penalties, weights, no recovery</td><td>Phone push, availability lookup and travel time are empty placeholders in our copy</td></tr>
+        </tbody>
+      </table>
+      <p class="small muted">Also used: rook-wiki (Releases, Glossary, Team directory, Product briefs) and the handoff note from Priya. The 4.2 timeline comes from Support's comments on the wiki.</p>
+    </div>
+  </div>
+  <div class="src"><span><b>Sources:</b> as listed</span><span>&nbsp;</span></div>
+</section>
+
+<!-- A2 -->
+<section class="slide" data-section="Appendix">
+  <div class="kicker"><span class="appx">Appendix A2 · What we know vs what we assume</span></div>
+  <h2 class="title">The mechanism is validated. The cause of A–D's misses and the size of the expected benefit are not.</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="col">
+      <h3><span class="chip c-val">Validated</span></h3>
+      <ul class="small">
+        <li>Misses 2.3% → 18.0% of pings; turn-downs 21% → 18%</li>
+        <li>A miss costs −0.12, the same as a turn-down; a take earns +0.08; no recovery over time</li>
+        <li>A–D: misses 3% → 50% → 75%; ~49 → ~7 pings a week</li>
+        <li>A–D miss 75% even when ranked first (others 16%)</li>
+        <li>First place on home-area callouts 75–85% → 4–16% for A–D</li>
+        <li>Turn-downs always come within 40 s (median ~22 s)</li>
+        <li>Unfilled callouts 5.5% → 11.1%; pings per callout 1.23 → 1.39</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3><span class="chip c-work">Working explanation</span> / <span class="chip c-asm">Assumption</span></h3>
+      <ul class="small">
+        <li>Early misses pushed A–D down and they couldn't recover (not yet confirmed by Wen)</li>
+        <li>Late answers in the 60–90 s window were takes (inferred from turn-down timing)</li>
+        <li>~68 s typical answer time in the prototype</li>
+        <li>Floor 0.4 ≈ 11 minutes of rank loss (depends on the 4.2 weights)</li>
+        <li>Scores may reset on restart</li>
+        <li>The responder's need is inferred; no responder was interviewed</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3><span class="chip c-ant">Anticipated</span> / unknown</h3>
+      <ul class="small">
+        <li>A–D at peers' miss rate after the fix</li>
+        <li>Unfilled callouts back toward 5.5%</li>
+        <li>Fewer quiet-phone tickets</li>
+        <li><b>Unknown:</b> why A–D miss; why callouts fell from 20 to 17 a day after 4.2; whether the numbers match the weekly report</li>
+      </ul>
+    </div>
+  </div>
+  <div class="src"><span><b>Sources:</b> rook.pings, routing code, prototype assumptions (scene 5)</span><span>&nbsp;</span></div>
+</section>
+
+<!-- A3 -->
+<section class="slide" data-section="Appendix">
+  <div class="kicker"><span class="appx">Appendix A3 · Score mechanics</span></div>
+  <h2 class="title">The score arithmetic explains both the lock-out and the trade-off between a floor and a recovery.</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="col">
+      <table>
+        <thead><tr><th>Parameter (config / history.py)</th><th class="num">Value</th></tr></thead>
+        <tbody>
+          <tr><td>Proximity weight after 4.2</td><td class="num">0.60</td></tr>
+          <tr><td>Acceptance-history weight after 4.2</td><td class="num">0.25</td></tr>
+          <tr><td>Take</td><td class="num">+0.08</td></tr>
+          <tr><td>Turn-down / miss</td><td class="num">−0.12 / −0.12</td></tr>
+          <tr><td>Score range</td><td class="num">0 – 1.0</td></tr>
+          <tr><td>Recovery over time / reset</td><td class="num">none / none</td></tr>
+          <tr><td>Ping wait</td><td class="num">90 s → 60 s</td></tr>
+        </tbody>
+      </table>
+      <p class="small muted">Availability is the only step that removes anyone from the order. Console filters don't affect pings.</p>
+    </div>
+    <div class="col">
+      <table>
+        <thead><tr><th>Derived</th><th class="num">Result</th></tr></thead>
+        <tbody>
+          <tr><td>Misses from the top score to zero</td><td class="num">9</td></tr>
+          <tr><td>Takes in a row to climb back from zero</td><td class="num">13</td></tr>
+          <tr><td>Full 0.25 rank loss, in travel-time terms</td><td class="num">~19 min</td></tr>
+          <tr><td>With a floor of 0.4</td><td class="num">~11 min</td></tr>
+          <tr><td>Recovery at 0.02/day from zero to 0.5</td><td class="num">~25 days</td></tr>
+        </tbody>
+      </table>
+      <p class="small muted">Replaying scores from a start of 0, 0.5 or 1 gives the same 11 Aug scores, so the unknown history before 29 Jun doesn't change the result.</p>
+    </div>
+  </div>
+  <div class="src"><span><b>Source:</b> 00-rook/code/dispatch-routing; Module 3–4 analysis</span><span>&nbsp;</span></div>
+</section>
+
+<!-- A4 -->
+<section class="slide" data-section="Appendix">
+  <div class="kicker"><span class="appx">Appendix A4 · Open questions</span></div>
+  <h2 class="title">Seven open questions, each with an owner, stand between this recommendation and a locked 4.3 scope.</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="col">
+      <table>
+        <thead><tr><th>Question</th><th style="width:24%">Who can answer</th></tr></thead>
+        <tbody>
+          <tr><td>Why do A–D miss 75% even when ranked first: slow answers, pings not arriving, or wrong availability?</td><td>Wen Li</td></tr>
+          <tr><td>Can we tell a ping that was never seen from one that was ignored? When does the 60 s clock start?</td><td>Wen Li</td></tr>
+          <tr><td>Where do the intake system, availability lookup, travel-time estimate and phone push live? Do scores survive a restart?</td><td>Wen Li (Marcus as backup)</td></tr>
+          <tr><td>Do our numbers match the weekly acceptance report? What target and sample size would you trust?</td><td>Ravi Menon</td></tr>
+          <tr><td>How should "home area" and "unfilled" be defined, and who receives the alert?</td><td>Marcus Oyelaran, Nadia Hoffmann</td></tr>
+          <tr><td>Can cover names appear in briefs? (The responders table also stores cover names, against "never stored".)</td><td>Helen Achebe</td></tr>
+          <tr><td>Why did callouts fall from 20 to 17 a day after 4.2?</td><td>Marcus Oyelaran / Ravi Menon</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="src"><span><b>Sources:</b> brief.md Gaps; brief-review.md; Working context</span><span>&nbsp;</span></div>
+</section>
+
+</div></div>
+
+<div id="toc"><h3>Storyline: click to jump</h3><div class="storyline" id="tocList"></div></div>
+<div id="bar">
+  <button id="prev" title="Previous (←)">←</button>
+  <button id="next" title="Next (→ / space)">→</button>
+  <span id="count"></span>
+  <span id="sec"></span>
+  <div id="progress"><div></div></div>
+  <button id="tocBtn" title="Storyline (T)">Storyline</button>
+  <button id="fs" title="Full screen (F)">Full screen</button>
+  <span class="hint">← → · T · F</span>
+</div>
+
+<script type="text/plain" id="protoSrc">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rook Dispatch · Back in the fight: what Responder A sees once the fix is live</title>
+<style>
+:root{
+  --night:#0d1330; --night2:#151d45; --panel:#1b2558; --ink:#0a0a14;
+  --text:#f4f6ff; --soft:#c3cbef; --yellow:#ffd23f; --red:#ff4d5e; --cyan:#4cd3ff; --green:#3ee08f; --orange:#ffa94d;
+  --line:#2c3a80; --shadow:5px 5px 0 var(--ink);
+  --display:"Arial Black","Segoe UI Black","Helvetica Neue",Impact,system-ui,sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:15px/1.5 var(--body);color:var(--text);background:var(--night);
+  background-image:radial-gradient(rgba(76,211,255,.09) 1.2px,transparent 1.3px),radial-gradient(circle at 85% -10%,rgba(255,210,63,.18),transparent 45%),radial-gradient(circle at -10% 110%,rgba(255,77,94,.16),transparent 45%);
+  background-size:14px 14px,auto,auto;min-height:100vh}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.sim{display:inline-block;font:700 10px/1.6 var(--body);letter-spacing:.06em;background:#3a2f00;color:var(--yellow);border:1px solid var(--yellow);border-radius:4px;padding:0 5px;vertical-align:2px;text-transform:uppercase}
+/* header */
+header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,rgba(13,19,48,.97),rgba(13,19,48,.9));backdrop-filter:blur(6px);border-bottom:3px solid var(--ink);box-shadow:0 3px 0 var(--yellow)}
+@media(max-width:900px),(max-height:760px){header{position:static}}
+.hwrap{max-width:1160px;margin:0 auto;padding:14px 22px 12px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;flex:none;border-radius:10px;background:var(--yellow);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);display:grid;place-items:center;transform:rotate(-6deg)}
+h1{font:900 22px/1.1 var(--display);margin:0;letter-spacing:.01em;text-transform:uppercase;font-style:italic}
+h1 em{color:var(--yellow);font-style:inherit}
+.tagline{color:var(--soft);font-size:13px;margin-top:3px;max-width:900px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+nav button{font:800 12.5px/1 var(--display);text-transform:uppercase;letter-spacing:.03em;color:var(--soft);background:var(--night2);border:2px solid var(--line);border-radius:999px;padding:8px 13px 8px 9px;cursor:pointer;display:flex;align-items:center;gap:7px;transition:transform .15s,border-color .15s,color .15s}
+nav button .n{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--line);color:var(--text);font-size:11px}
+nav button:hover{transform:translateY(-2px);border-color:var(--cyan);color:var(--text)}
+nav button.on{background:var(--yellow);color:var(--ink);border-color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+nav button.on .n{background:var(--ink);color:var(--yellow)}
+nav button.seen:not(.on) .n{background:var(--green);color:var(--ink)}
+main{max-width:1160px;margin:0 auto;padding:22px 22px 40px}
+/* issue title */
+.issue{display:flex;align-items:flex-end;gap:14px;margin:2px 0 16px;animation:slidein .45s ease both}
+.issue .num{font:900 13px var(--display);background:var(--red);color:#fff;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:4px 10px;transform:skew(-8deg);text-transform:uppercase;white-space:nowrap}
+.issue h2{font:900 clamp(22px,3.2vw,34px)/1.05 var(--display);margin:0;text-transform:uppercase;font-style:italic;text-shadow:3px 3px 0 var(--ink)}
+/* context strip */
+.ctx{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+@media(max-width:820px){.ctx{grid-template-columns:1fr}}
+.cbox{background:var(--panel);border:3px solid var(--ink);box-shadow:var(--shadow);border-radius:12px;padding:11px 13px;display:flex;gap:10px;animation:pop .4s ease both}
+.cbox:nth-child(2){animation-delay:.06s}.cbox:nth-child(3){animation-delay:.12s}
+.cbox svg{flex:none;margin-top:2px}
+.cbox .lb{display:block;font:900 11px var(--display);letter-spacing:.07em;text-transform:uppercase;color:var(--cyan);margin-bottom:2px}
+/* comparison */
+.pair{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:start}
+@media(max-width:860px){.pair{grid-template-columns:1fr}.vs{display:none}}
+.vs{align-self:center;font:900 26px var(--display);color:var(--ink);background:var(--yellow);border:3px solid var(--ink);width:62px;height:62px;display:grid;place-items:center;clip-path:polygon(50% 0,61% 22%,85% 12%,78% 38%,100% 50%,78% 62%,85% 88%,61% 78%,50% 100%,39% 78%,15% 88%,22% 62%,0 50%,22% 38%,15% 12%,39% 22%);font-style:italic}
+.col h3{font:900 14px var(--display);text-transform:uppercase;letter-spacing:.05em;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.col.before h3{color:var(--soft)}
+.col.after h3{color:var(--yellow)}
+.chip{font:800 10.5px var(--body);letter-spacing:.06em;padding:2px 7px;border-radius:999px;border:2px solid currentColor}
+/* phone */
+.phone{position:relative;max-width:350px;border-radius:34px;padding:12px;background:#05070f;border:3px solid var(--ink);box-shadow:var(--shadow),0 0 0 2px #39427a inset}
+.col.after .phone{box-shadow:6px 6px 0 var(--yellow),0 0 0 2px #39427a inset}
+.screen{border-radius:24px;min-height:360px;padding:12px 12px 16px;background:linear-gradient(180deg,#141b3f,#0f1534);overflow:hidden;position:relative}
+.col.before .screen{filter:saturate(.35) brightness(.92)}
+.status{display:flex;justify-content:space-between;font:700 11px var(--body);color:var(--soft);padding:0 6px 8px}
+.island{width:84px;height:20px;border-radius:12px;background:#05070f;margin:-4px auto 8px}
+.appbar{display:flex;align-items:center;gap:8px;padding:2px 4px 12px;border-bottom:1px solid #2a3470;margin-bottom:12px}
+.appbar .av{width:30px;height:30px;border-radius:50%;background:conic-gradient(var(--yellow),var(--red),var(--cyan),var(--yellow));border:2px solid var(--ink);display:grid;place-items:center;font:900 12px var(--display);color:var(--ink)}
+.appbar .nm{font:900 13px var(--display);text-transform:uppercase;letter-spacing:.02em}
+.appbar .sub{font-size:11px;color:var(--soft)}
+.tile{background:#1d2660;border:2px solid #34408a;border-radius:16px;padding:12px;margin-bottom:10px;animation:pop .35s ease both}
+.tile .k{font:800 10.5px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--cyan)}
+.tile .t{font:900 17px/1.2 var(--display);margin:3px 0 2px}
+.tile .m{font-size:12.5px;color:var(--soft)}
+.tile.ping{border:2px solid var(--yellow);background:linear-gradient(160deg,#27306f,#1b2358);position:relative}
+.tile.ping.live::after{content:"";position:absolute;inset:-6px;border-radius:20px;border:2px solid var(--yellow);animation:ring 1.4s ease-out infinite;pointer-events:none}
+.timer{display:flex;align-items:center;gap:12px;margin:10px 0}
+.timer svg{flex:none}
+.timer .sec{font:900 22px var(--display)}
+.timer .lbl{font-size:11.5px;color:var(--soft)}
+.btns{display:flex;gap:8px}
+.btn{font:900 13.5px/1 var(--display);text-transform:uppercase;letter-spacing:.02em;border:3px solid var(--ink);border-radius:12px;padding:12px 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:transform .12s,box-shadow .12s,filter .12s;box-shadow:3px 3px 0 var(--ink)}
+.btn:hover:not(:disabled){transform:translate(-1px,-2px);box-shadow:4px 5px 0 var(--ink);filter:brightness(1.06)}
+.btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.go{background:var(--yellow);color:var(--ink)}
+.btn.alt{background:#e9ecff;color:var(--ink)}
+.btn.ghost{background:var(--panel);color:var(--text);border-color:var(--line);box-shadow:3px 3px 0 var(--ink)}
+.btns .btn{flex:1}
+.quiet{text-align:center;padding:52px 10px 30px;color:var(--soft)}
+.quiet .ic{opacity:.6;margin-bottom:8px}
+.quiet .t{font:900 18px var(--display);color:var(--text);text-transform:uppercase}
+/* NEW burst + result bubbles */
+.newwrap{position:relative}
+.burst{position:absolute;top:-20px;right:-16px;z-index:2;background:var(--red);color:#fff;font:900 11px var(--display);padding:12px 9px;clip-path:polygon(50% 0,61% 22%,85% 12%,78% 38%,100% 50%,78% 62%,85% 88%,61% 78%,50% 100%,39% 78%,15% 88%,22% 62%,0 50%,22% 38%,15% 12%,39% 22%);transform:rotate(10deg);animation:burst .5s cubic-bezier(.2,1.6,.4,1) both}
+.bubble{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:18px;padding:13px 14px;position:relative;box-shadow:4px 4px 0 var(--ink);animation:pop .4s ease both}
+.bubble::after{content:"";position:absolute;left:26px;bottom:-14px;border:12px solid transparent;border-top-color:var(--ink);border-bottom:0}
+.bubble .t{font:900 18px/1.15 var(--display);text-transform:uppercase;margin-bottom:4px}
+.bubble.hero{background:var(--yellow)}
+.bubble.take{background:var(--green)}
+.bubble.dull{background:#9aa1bd;box-shadow:4px 4px 0 var(--ink)}
+.under{margin-top:20px;max-width:350px;font-size:13px;color:var(--soft);background:rgba(27,37,88,.7);border-left:4px solid var(--line);border-radius:0 10px 10px 0;padding:9px 12px}
+.col.after .under{border-left-color:var(--yellow)}
+.under b{color:var(--text)}
+.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:22px 0 4px}
+.hint{font-size:13px;color:var(--soft)}
+/* week strip */
+.week{background:var(--panel);border:3px solid var(--ink);box-shadow:var(--shadow);border-radius:14px;padding:14px;max-width:350px}
+.col.after .week{box-shadow:6px 6px 0 var(--yellow)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day{text-align:center;font:800 10px var(--body);color:var(--soft);letter-spacing:.05em}
+.day .ds{display:flex;flex-direction:column;align-items:center;gap:5px;margin-top:5px}
+.dot{width:22px;height:22px;border-radius:50%;background:#2b356f;border:2px solid #3b4790;display:grid;place-items:center;animation:pop .3s ease both}
+.dot.taken{background:var(--green);border-color:var(--ink)}
+.dot.no{background:var(--red);border-color:var(--ink)}
+.dot.missed{background:transparent;border:3px solid var(--orange)}
+.stat{display:flex;align-items:baseline;gap:8px;margin-top:12px}
+.stat .v{font:900 32px var(--display);color:var(--yellow)}
+.col.before .stat .v{color:var(--soft)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--soft);margin-top:16px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .dot{width:14px;height:14px;animation:none}
+.console{margin-top:16px;max-width:350px;background:#eef1ff;color:var(--ink);border:3px solid var(--ink);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.console .bar{background:#1b2558;color:#fff;font:800 11px var(--body);letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;display:flex;justify-content:space-between}
+.console .body{padding:10px 12px;font-size:13.5px}
+.console .who{font:900 15px var(--display)}
+.console .why{margin-top:6px;padding:7px 9px;background:#fff5c7;border:2px solid #d9b100;border-radius:8px}
+.console .muted{color:#4a4f6b}
+/* chart page */
+.ctrls{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:14px}
+.ctrl{background:var(--panel);border:3px solid var(--ink);box-shadow:var(--shadow);border-radius:12px;padding:10px 12px}
+.ctrl .lab{font:900 11px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cyan);margin-bottom:6px}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg button{font:800 13px var(--body);border:0;background:#26306a;color:var(--soft);padding:8px 12px;cursor:pointer;transition:background .15s,color .15s}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:var(--yellow);color:var(--ink)}
+.board{background:var(--panel);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--yellow);border-radius:16px;padding:16px}
+.board .ttl{font:900 16px var(--display);text-transform:uppercase;margin-bottom:6px}
+svg text{font:700 11px var(--body);fill:var(--soft)}
+.grow{transform-box:fill-box;transform-origin:bottom;animation:grow .6s cubic-bezier(.2,.9,.3,1.1) both}
+.callout{margin-top:14px;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;border:3px solid var(--ink);background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+.callout.warn{background:#ffe3e6}
+.callout b{font-family:var(--display);text-transform:uppercase}
+.goal{margin-top:16px;padding:12px 14px;border-radius:12px;border:2px dashed var(--yellow);color:var(--text);font-size:14px}
+.goal b{color:var(--yellow);font-family:var(--display);text-transform:uppercase;font-size:12px;letter-spacing:.05em;display:block}
+/* review table */
+.review{background:var(--panel);border:3px solid var(--ink);box-shadow:var(--shadow);border-radius:14px;overflow:hidden}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:10px 12px;vertical-align:top;border-bottom:1px solid #2c3a80}
+th{font:900 11px var(--display);text-transform:uppercase;letter-spacing:.06em;color:var(--cyan);background:#151d48}
+tr{animation:pop .3s ease both}
+tr:hover td{background:rgba(255,210,63,.05)}
+.pill{font:900 10.5px var(--display);text-transform:uppercase;letter-spacing:.04em;border-radius:6px;padding:3px 7px;white-space:nowrap;border:2px solid var(--ink)}
+.ok{background:var(--green);color:var(--ink)} .flag{background:var(--red);color:#fff} .asm{background:var(--yellow);color:var(--ink)}
+.foot{display:flex;justify-content:space-between;gap:10px;margin-top:28px}
+.legendbar{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--soft);margin-top:10px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid var(--ink)}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes slidein{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+@keyframes ring{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.08)}}
+@keyframes burst{from{transform:rotate(-30deg) scale(0)}to{transform:rotate(10deg) scale(1)}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.shake{animation:shake .25s ease 2}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="hwrap">
+  <div class="brand">
+    <div class="logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z" fill="#0a0a14"/></svg></div>
+    <div>
+      <h1>Rook Dispatch · <em>Back in the fight</em></h1>
+      <div class="tagline">What Responder A sees once the quiet-responder fix is live. Every scene shows A's phone <b>today (4.2)</b> next to A's phone <b>after the fix (4.3)</b>. A is one of the four responders (A–D) who stopped being pinged after 4.2, with names withheld until the Security Policy 4.1 decision. <span class="sim">Simulated</span> marks anything made up for the mock-up.</div>
+    </div>
+  </div>
+  <nav id="nav" aria-label="Scenes"></nav>
+</div></header>
+<main id="main" aria-live="polite"></main>
+
+<script>
+// ===== Product constants (from the routing code / rook.pings) and flagged placeholders — unchanged from the low-fi version
+const C={TAKE:.08,NO:.12,MISS_TODAY:.12,MISS_FIX:.04,NEUTRAL:.5,FLOOR:.4,REC:.02,RIVAL:.6,W_PROX:.60,W_ACC:.25,HORIZON:45,PER_DAY:3,WAIT:60,SPEED:10};
+const RATES={unfixed:{miss:.75,no:.20},fixed:{miss:.13,no:.16}};
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+function chance(s){const thr=-C.W_ACC*(s-C.RIVAL)*C.HORIZON/C.W_PROX;return Math.max(0,Math.min(1,(7-thr)/15));}
+const S={step:0,ping:null,timer:null,outcome:null,way:'floor',fixed:true,weekRun:0,seen:new Set([0])};
+const STEPS=['4.3 ships','The ping','That week','Weeks later','Checked against the brief'];
+const TITLES=['The phone lights up again','A ping comes in. Every second counts','A week back in the rotation','Do they stay in the fight?','What this prototype proves, and what it doesn\'t'];
+
+function simulate(o){
+  const r=rng(o.seed);let s=o.start,out=[],weeks=[],cur={f:0,t:0};
+  const lo=o.today?0:(o.way==='floor'?C.FLOOR:0),cl=v=>Math.max(lo,Math.min(1,v));
+  for(let d=0;d<o.days;d++){
+    for(let k=0;k<C.PER_DAY;k++){
+      cur.t++; if(r()>=chance(s)){out.push('other');continue;} cur.f++;
+      const R=RATES[(!o.today&&o.fixed)?'fixed':'unfixed'],x=r();
+      const oc=x<R.miss?'missed':x<R.miss+R.no?'no':'taken';
+      s=cl(s+(oc==='taken'?C.TAKE:oc==='no'?-C.NO:-(o.today?C.MISS_TODAY:C.MISS_FIX)));out.push(oc);
+    }
+    if(!o.today&&o.way==='recovery'&&s<C.NEUTRAL)s=Math.min(C.NEUTRAL,s+C.REC);
+    if((d+1)%7===0){weeks.push(cur.f/cur.t);cur={f:0,t:0};}
+  }
+  return{out,weeks,score:s};
+}
+function afterPingScore(today){
+  const o=S.outcome||'missed',s=today?0:C.NEUTRAL;
+  const d=o==='taken'?C.TAKE:o==='no'?-C.NO:-(today?C.MISS_TODAY:C.MISS_FIX);
+  return Math.max(today?0:C.FLOOR,Math.min(1,s+d));
+}
+
+// ===== icons
+const I={
+  bolt:(c='#ffd23f',s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z" fill="${c}"/></svg>`,
+  user:(c='#4cd3ff')=>`<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="${c}" stroke-width="2.4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+  clock:(c='#4cd3ff')=>`<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="${c}" stroke-width="2.4"/><path d="M12 7v5l3 2" stroke="${c}" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`,
+  hand:(c='#4cd3ff')=>`<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10" fill="none" stroke="${c}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  pin:(c='#c3cbef')=>`<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-7 7-12a7 7 0 1 0-14 0c0 5 7 12 7 12z" fill="none" stroke="${c}" stroke-width="2.4"/><circle cx="12" cy="10" r="2.5" fill="${c}"/></svg>`,
+  moon:(c='#c3cbef')=>`<svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15A8 8 0 1 1 9 4a6.5 6.5 0 0 0 11 11z" fill="none" stroke="${c}" stroke-width="1.8"/></svg>`,
+  x:(c='#0a0a14')=>`<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="${c}" stroke-width="3.2" stroke-linecap="round"/></svg>`,
+  check:(c='#0a0a14')=>`<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10" fill="none" stroke="${c}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  radar:(c='#0a0a14')=>`<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="${c}"/><path d="M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14M8 8a5.5 5.5 0 0 0 0 8M16 8a5.5 5.5 0 0 1 0 8" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/></svg>`
+};
+
+// ===== building blocks
+const issue=i=>`<div class="issue"><span class="num">Scene ${i+1} of 5</span><h2>${TITLES[i]}</h2></div>`;
+const ctx=(who,when,does)=>`<div class="ctx">
+  <div class="cbox">${I.user()}<div><span class="lb">Who sees it</span>${who}</div></div>
+  <div class="cbox">${I.clock()}<div><span class="lb">When</span>${when}</div></div>
+  <div class="cbox">${I.hand()}<div><span class="lb">What they do</span>${does}</div></div></div>`;
+const phone=(inner,today,sub)=>`<div class="phone"><div class="screen"><div class="island"></div>
+  <div class="status"><span>9:41</span><span>${today?'4.2':'4.3'}</span></div>
+  <div class="appbar"><div class="av">A</div><div><div class="nm">Responder A</div><div class="sub">Harborside · ${sub}</div></div></div>${inner}</div></div>`;
+const side=(today,phoneHTML,extra='')=>`<div class="col ${today?'before':'after'}"><h3>${today?`<span class="chip">TODAY</span> 4.2`:`<span class="chip">AFTER THE FIX</span> 4.3 ${I.bolt('#ffd23f',16)}`}</h3>${phoneHTML}${extra}</div>`;
+const pair=(l,r)=>`<div class="pair">${l}<div class="vs" aria-hidden="true">VS</div>${r}</div>`;
+
+function ring(left){
+  const R=22,L=2*Math.PI*R,f=left/C.WAIT,col=f>.33?'#ffd23f':'#ff4d5e';
+  return `<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="${R}" fill="none" stroke="#34408a" stroke-width="6"/>
+  <circle class="ringc" cx="28" cy="28" r="${R}" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-f)}" transform="rotate(-90 28 28)"/></svg>`;
+}
+function pingTile(active,isNew){
+  const left=S.ping?S.ping.left:C.WAIT;
+  return `<div class="newwrap">${isNew?'<span class="burst">NEW!</span>':''}<div class="tile ping ${active?'live':''}">
+    <div class="k">${I.bolt('#4cd3ff',12)} New callout</div>
+    <div class="t">Flooded underpass, two people stranded <span class="sim">Simulated</span></div>
+    <div class="m">${I.pin()} Harborside · about 9 min away</div>
+    <div class="timer">${ring(left)}<div><div class="sec"><span class="pleft">${left}</span>s</div><div class="lbl">to answer · runs 10× faster here</div></div></div>
+    <div class="btns"><button class="btn go" data-a="taken" ${active?'':'disabled'}>${I.check()} Take it</button><button class="btn alt" data-a="no" ${active?'':'disabled'}>${I.x()} Turn down</button></div>
+  </div></div>`;
+}
+function resultTile(today){
+  const o=S.outcome;
+  if(o==='taken') return `<div class="bubble take"><div class="t">You're on it</div><div>Same as today.</div></div>`;
+  if(o==='no') return `<div class="bubble ${today?'dull':''}" style="${today?'':'background:#e9ecff'}"><div class="t">Turned down</div><div>Same as today. A no still counts in full.</div></div>`;
+  return today
+    ? `<div class="bubble dull"><div class="t">Callout withdrawn</div></div>`
+    : `<div class="newwrap"><span class="burst">NEW!</span><div class="bubble hero"><div class="t">That one went to someone else</div><div>No answer in 60 seconds, so it moved on. <b>A miss doesn't count like a no.</b></div></div></div>`;
+}
+function underPing(today){
+  const o=S.outcome;if(!o)return '';
+  const s=afterPingScore(today).toFixed(2),c=Math.round(chance(afterPingScore(today))*100);
+  if(today){
+    if(o==='missed')return `<div class="under"><b>Underneath:</b> scored exactly like a no (−0.12). The score stays at ${s}, so A's chance of being asked first is ${c}%. Nobody is told.</div>`;
+    return `<div class="under"><b>Underneath:</b> A was at score 0, so in reality A <b>wouldn't have been pinged at all</b>. This ping is only here for comparison.</div>`;
+  }
+  if(o==='missed')return `<div class="under"><b>Underneath:</b> a smaller miss penalty (−0.04 <span class="sim">Placeholder</span>). The score is ${s}, and the chance of being asked first next time is ${c}%.</div>`;
+  return `<div class="under"><b>Underneath:</b> the score is now ${s}, and the chance of being asked first next time is ${c}%.</div>`;
+}
+
+// ===== scenes
+function scene0(){
+  const t=simulate({today:true,start:0,days:7,seed:11}),n=t.out.filter(x=>x!=='other').length;
+  return issue(0)+ctx('Responder A and the other three. Nobody else\'s screen changes until they miss a ping.',
+    'The first Harborside callout after 4.3 ships, once the cause of their misses is fixed and their score is reset (the brief\'s order).',
+    'Nothing new to learn. The phone simply starts pinging again.')+
+  pair(
+    side(true,phone(`<div class="quiet"><div class="ic">${I.moon()}</div><div class="t">No callouts</div><div>Last ping: 3 weeks ago <span class="sim">Simulated</span></div></div>`,true,'This week'),
+      `<div class="under"><b>Underneath:</b> A's score hit 0 after the 4.2 misses. Simulated week: pinged first on <b>${n} of ${t.out.length}</b> Harborside callouts. It never recovers on its own.</div>`),
+    side(false,phone(pingTile(false,true),false,'Day 1'),
+      `<div class="under"><b>Underneath:</b> a one-time reset to 0.5, done <b>only once the cause is fixed</b>. The ping looks exactly like today's. What's new is that it arrives.</div>`));
+}
+function scene1(){
+  const active=!!S.ping,done=!!S.outcome;
+  const inner=t=>done?resultTile(t):active?pingTile(true,false):`<div class="quiet"><div class="ic">${I.bolt('#c3cbef',40)}</div><div class="t">Standing by</div><div>Hit <b>Send the ping</b> below.</div></div>`;
+  return issue(1)+ctx('Responder A.','A ping arrives. The 60-second wait is the same as today.',
+    'Take it, turn it down, or let it run out. <b>Try letting it run out</b>, because that\'s what changes.')+
+  pair(side(true,phone(inner(true),true,'Ping'),underPing(true)),side(false,phone(inner(false),false,'Ping'),underPing(false)))+
+  `<div class="actions"><button class="btn go" id="send" ${active?'disabled':''}>${I.radar()} ${done?'Send another ping':'Send the ping'}</button>
+  <span class="hint">Your tap applies to both phones, so you can compare what each one shows.</span></div>`;
+}
+function weekCard(arr,today,score){
+  const days=['MON','TUE','WED','THU','FRI','SAT','SUN'],n=arr.filter(x=>x!=='other').length;
+  const tips={other:'went to someone else first',taken:'taken',no:'turned down',missed:'missed'};
+  return `<div class="week"><div class="days">${days.map((d,i)=>`<div class="day">${d}<div class="ds">${arr.slice(i*3,i*3+3).map((x,j)=>`<span class="dot ${x==='other'?'':x}" title="${tips[x]}" style="animation-delay:${(i*3+j)*25}ms"></span>`).join('')}</div></div>`).join('')}</div>
+  <div class="stat"><span class="v">${n}<span style="font-size:18px">/21</span></span><span class="hint">Harborside callouts where A was pinged first</span></div>
+  <div class="hint">Score at week's end: ${score.toFixed(2)}${today?'':' · <span style="color:#3ee08f">climbing</span>'}</div></div>`;
+}
+function scene2(){
+  const o=S.outcome||'missed';
+  const t=simulate({today:true,start:afterPingScore(true),days:7,seed:21+S.weekRun});
+  const a=simulate({today:false,start:afterPingScore(false),way:S.way,fixed:true,days:7,seed:31+S.weekRun});
+  const l5=a.out.filter(x=>x!=='other').slice(-5),m=l5.filter(x=>x==='missed').length,tk=l5.filter(x=>x==='taken').length,n=l5.filter(x=>x==='no').length;
+  return issue(2)+ctx('Responder A, and their handler Kip on the console.','The 7 days after that ping (A '+(o==='missed'?'missed':o==='no'?'turned it down':'took it')+').',
+    'A answers pings as they come. Kip can now see why A sits where they do.')+
+  pair(
+    side(true,weekCard(t.out,true,t.score),`<div class="console"><div class="bar"><span>Kip's console</span><span>Handler</span></div><div class="body"><div class="who">Responder A</div><div class="muted">Available</div><div class="muted" style="margin-top:6px">No reason is shown. Kip can't tell A has been shut out.</div></div></div>`),
+    side(false,weekCard(a.out,false,a.score),`<div class="newwrap" style="max-width:350px"><span class="burst">NEW!</span><div class="console"><div class="bar"><span>Kip's console</span><span>Handler</span></div><div class="body"><div class="who">Responder A</div><div class="muted">Available</div>
+      <div class="why">Last ${l5.length} pings: <b>${tk} taken</b>, ${n} turned down, ${m} missed.<br>${m>n?'Lower in the order because of misses, not no\'s.':'Score-based standing only. Showing an actual rank is still an open question.'}</div></div></div></div>`))+
+  `<div class="legend"><span><i class="dot taken"></i>Taken</span><span><i class="dot no"></i>Turned down</span><span><i class="dot missed"></i>Missed</span><span><i class="dot"></i>Went to someone else first (A's phone stays silent)</span></div>
+  <div class="actions"><button class="btn ghost" id="rerun">↻ Re-run the week <span class="sim">Simulated</span></button>
+  <span class="hint">After the fix, A answers at the rates the other 12 responders have had since 19 Aug (13% missed, 16% turned down, 71% taken). This assumes the cause is fixed.</span></div>`;
+}
+function scene3(){
+  const today=simulate({today:true,start:0,days:42,seed:5}).weeks;
+  const after=simulate({today:false,start:C.NEUTRAL,way:S.way,fixed:S.fixed,days:42,seed:7}).weeks;
+  S.chart={today,after};
+  return issue(3)+ctx('Helen, reading the success measure. A only notices being asked again.','The six weeks after 4.3 ships.',
+    'Check that A gets back to being pinged first, and <b>stays</b> there.')+
+  `<div class="ctrls">
+    <div class="ctrl"><div class="lab">Way back · your decision</div><div class="seg"><button data-w="floor" class="${S.way==='floor'?'on':''}">Floor 0.4</button><button data-w="recovery" class="${S.way==='recovery'?'on':''}">Gradual recovery</button></div></div>
+    <div class="ctrl"><div class="lab">Cause of A's misses</div><div class="seg"><button data-f="1" class="${S.fixed?'on':''}">Found and fixed</button><button data-f="0" class="${!S.fixed?'on':''}">Not found (reset anyway)</button></div></div>
+  </div>
+  <div class="board"><div class="ttl">Share of Harborside callouts where A is pinged first, by week</div>
+    <svg id="chart" viewBox="0 0 680 250" width="100%" role="img" aria-label="Weekly first-ping share, today versus after the fix"></svg>
+    <div class="legendbar"><span><i class="sw" style="background:#3ee08f55"></i>A–D's real share before 4.2 (75–85%)</span><span><i class="sw" style="background:#ff4d5e55"></i>Their real share since 4.2 (4–16%)</span><span><i class="sw" style="background:#7d84a8"></i>Today</span><span><i class="sw" style="background:#ffd23f"></i>After the fix <span class="sim">Simulated</span></span></div>
+  </div>
+  ${S.fixed
+    ?`<div class="callout">${I.bolt('#0a0a14',22)}<div><b>Back in the fight.</b> With the cause fixed, A climbs back toward their pre-4.2 share and stays there. The floor and the gradual recovery give the same result here, because A's score never falls to 0.4. The choice matters mainly if the cause isn't fixed.</div></div>`
+    :`<div class="callout warn">${I.x('#b3261e')}<div><b>Knocked back down.</b> With the cause not fixed, A drops back down despite the reset. That's why the brief resets only once the cause is found.</div></div>`}
+  <div class="goal"><b>Success measure (from the brief)</b>Responders who had gone quiet are again pinged first on callouts in their home area at their own pre-4.2 rate, and stay there in the weeks after 4.3 ships.</div>`;
+}
+function drawChart(){
+  const el=document.getElementById('chart');if(!el)return;
+  const{today,after}=S.chart,W=680,H=250,L=40,R=10,T=14,B=30,ih=H-T-B,iw=W-L-R,y=v=>T+ih*(1-v),slot=iw/6;
+  let s=`<rect x="${L}" y="${y(.85)}" width="${iw}" height="${y(.75)-y(.85)}" fill="#3ee08f" fill-opacity=".22"/><rect x="${L}" y="${y(.16)}" width="${iw}" height="${y(.04)-y(.16)}" fill="#ff4d5e" fill-opacity=".22"/>`;
+  [0,.25,.5,.75,1].forEach(v=>s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#2c3a80"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v*100}%</text>`);
+  for(let i=0;i<6;i++){
+    const x=L+i*slot,bw=slot*.3;
+    [[today[i],'#7d84a8',x+slot*.17,'#c3cbef'],[after[i],'#ffd23f',x+slot*.53,'#ffd23f']].forEach(([v,c,bx,tc],j)=>{
+      s+=`<rect class="grow" style="animation-delay:${i*70+j*35}ms" x="${bx}" y="${y(v)}" width="${bw}" height="${Math.max(2,y(0)-y(v))}" rx="4" fill="${c}" stroke="#0a0a14" stroke-width="2"><title>${Math.round(v*100)}%</title></rect>
+      <text x="${bx+bw/2}" y="${y(v)-5}" text-anchor="middle" style="fill:${tc};font-weight:800">${Math.round(v*100)}</text>`;});
+    s+=`<text x="${x+slot/2}" y="${H-10}" text-anchor="middle">WEEK ${i+1}</text>`;
+  }
+  el.innerHTML=s;
+}
+function scene4(){
+  const rows=[
+    ['ok','Miss scored apart from a turn-down','Scene 2: a new miss message, and a smaller penalty underneath.'],
+    ['ok','A way back (floor or recovery, Helen\'s call)','Scene 4 toggle. Both options come from the Module 3 analysis.'],
+    ['ok','Reset only once the cause is fixed','Scene 1 assumes the cause is fixed. Scene 4 shows the "not found" case falling back.'],
+    ['ok','The handler card shows why a responder is low','Scene 3, score side only. The brief\'s line "lower in the order for Harborside" implies a rank that doesn\'t exist per area. This is still open.'],
+    ['ok','Hero theme','Visual only. The product wording (the miss message, the button labels) is unchanged from the brief and the low-fi version. The hero language stays in headings and scene titles.'],
+    ['flag','Unfilled-callout alert (a must-have)','Not shown. It goes to handlers and Support, not to the responder\'s phone. It needs its own mock-up.'],
+    ['flag','"Find the cause" and "tell misses from quiet no\'s" (must-haves)','Investigation work with nothing to show on screen. The prototype assumes both are done.'],
+    ['flag','Phone and console screens','Invented for the mock-up. The current app and console designs weren\'t available to match.'],
+    ['asm','Miss penalty −0.04','A placeholder. The brief sets it only after the quiet-turn-down check.'],
+    ['asm','"Cause fixed" means A answers like the other 12','Unproven. If A\'s phone isn\'t receiving pings, it won\'t receive the new miss message either.'],
+    ['asm','Who is asked first','The 4.2 weights against one rival (score 0.6, random travel edge of −8 to +7 min) and 3 callouts a day. After the fix, A reaches 76–95% from week 2, often above the 75–85% baseline, so the model is probably too generous.'],
+    ['asm','Wording of the miss message','No responder has been interviewed. The wording is untested.'],
+    ['asm','Callout text, distance, "last ping 3 weeks ago", the 9:41 clock','Made up for the mock-up.'],
+    ['ok','Left out, as the brief says','"Tap if you got this" (nice-to-have), live-callout alerts for handlers, dark mode, bigger text, sounds, the filter bug and reverting the 60 s wait.'],
+  ];
+  const lab={ok:'Matches',flag:'Gap',asm:'Assumption'};
+  return issue(4)+ctx('Helen.','Before deciding.','Check what this prototype does and doesn\'t prove.')+
+  `<div class="review"><table><thead><tr><th>Status</th><th>Item</th><th>In this prototype</th></tr></thead><tbody>${rows.map((r,i)=>`<tr style="animation-delay:${i*30}ms"><td><span class="pill ${r[0]}">${lab[r[0]]}</span></td><td><b>${r[1]}</b></td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+// ===== render + events
+function render(){
+  S.seen.add(S.step);
+  document.getElementById('nav').innerHTML=STEPS.map((t,i)=>`<button data-s="${i}" class="${i===S.step?'on':''} ${S.seen.has(i)?'seen':''}" ${i===S.step?'aria-current="step"':''}><span class="n">${S.seen.has(i)&&i!==S.step?'✓':i+1}</span>${t}</button>`).join('');
+  document.getElementById('main').innerHTML=[scene0,scene1,scene2,scene3,scene4][S.step]()+
+    `<div class="foot"><button class="btn ghost" id="prev" ${S.step===0?'disabled':''}>← Back</button><button class="btn go" id="next" ${S.step===4?'disabled':''}>Next scene →</button></div>`;
+  drawChart();
+}
+function tick(){
+  S.ping.left--;
+  if(S.ping.left<=0){finish('missed');return;}
+  const R=22,L=2*Math.PI*R,f=S.ping.left/C.WAIT;
+  document.querySelectorAll('.ringc').forEach(c=>{c.setAttribute('stroke-dashoffset',L*(1-f));c.setAttribute('stroke',f>.33?'#ffd23f':'#ff4d5e');});
+  document.querySelectorAll('.pleft').forEach(b=>b.textContent=S.ping.left);
+  if(S.ping.left===15)document.querySelectorAll('.tile.ping').forEach(t=>t.classList.add('shake'));
+}
+function finish(o){clearInterval(S.timer);S.timer=null;S.ping=null;S.outcome=o;render();}
+function go(n){if(S.timer)finish(S.outcome||'missed');S.step=n;render();window.scrollTo({top:0});}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t||t.disabled)return;
+  if(t.dataset.s!==undefined)return go(+t.dataset.s);
+  if(t.id==='next')return go(S.step+1);
+  if(t.id==='prev')return go(S.step-1);
+  if(t.id==='send'){S.outcome=null;S.ping={left:C.WAIT};render();S.timer=setInterval(tick,1000/C.SPEED);return;}
+  if(t.dataset.a)return finish(t.dataset.a);
+  if(t.id==='rerun'){S.weekRun++;render();return;}
+  if(t.dataset.w){S.way=t.dataset.w;render();return;}
+  if(t.dataset.f){S.fixed=t.dataset.f==='1';render();return;}
+});
+document.addEventListener('keydown',e=>{if(e.target.closest('button'))return;if(e.key==='ArrowRight'&&S.step<4)go(S.step+1);if(e.key==='ArrowLeft'&&S.step>0)go(S.step-1);});
+render();
+<\/script>
+</body>
+</html>
+</script>
+
+<script>
+(function(){
+  const slides=[...document.querySelectorAll('.slide')];
+  const stage=document.getElementById('stage'), vp=document.getElementById('viewport');
+  let cur=0;
+  const titleOf=s=>(s.querySelector('h1,.title')||{}).textContent||'';
+  // fit 1280x720 stage to viewport
+  function fit(){const w=vp.clientWidth,h=vp.clientHeight;const k=Math.min(w/1280,h/720)*0.98;stage.style.transform='scale('+k+')';}
+  window.addEventListener('resize',fit);fit();
+  // storyline lists
+  const mainEl=document.getElementById('storyMain'),appxEl=document.getElementById('storyAppx'),tocEl=document.getElementById('tocList');
+  let n=0,a=0;
+  slides.forEach((s,i)=>{
+    const sec=s.dataset.section;
+    if(sec==='Cover'||(sec==='Appendix'&&s.querySelector('#storyMain')))return;
+    const isA=sec==='Appendix';
+    const lab=isA?('A'+(++a)):String(++n);
+    const mk=()=>{const el=document.createElement('a');el.href='#';el.innerHTML='<span>'+lab+'</span>'+titleOf(s);el.onclick=e=>{e.preventDefault();go(i);closeToc();};el.dataset.i=i;return el;};
+    (isA?appxEl:mainEl).appendChild(mk());tocEl.appendChild(mk());
+  });
+  // prototype
+  const frame=document.getElementById('protoFrame');
+  const protoHTML=document.getElementById('protoSrc').textContent.replace(/<\\\/script/gi,'<'+'/script');
+  let loaded=false;
+  function loadProto(){frame.srcdoc=protoHTML;loaded=true;}
+  document.getElementById('protoReset').onclick=loadProto;
+  document.getElementById('protoPop').onclick=()=>{const u=URL.createObjectURL(new Blob([protoHTML],{type:'text/html'}));window.open(u,'_blank');};
+  function go(i){
+    cur=Math.max(0,Math.min(slides.length-1,i));
+    slides.forEach((s,j)=>s.classList.toggle('active',j===cur));
+    document.getElementById('count').textContent=(cur+1)+' / '+slides.length;
+    document.getElementById('sec').textContent=slides[cur].dataset.section;
+    document.querySelector('#progress div').style.width=((cur+1)/slides.length*100)+'%';
+    document.querySelectorAll('#tocList a').forEach(x=>x.classList.toggle('cur',+x.dataset.i===cur));
+    if(!loaded&&slides[cur].contains(frame))loadProto();
+    history.replaceState(null,'','#'+(cur+1));
+  }
+  const toc=document.getElementById('toc');
+  function closeToc(){toc.classList.remove('open');}
+  document.getElementById('tocBtn').onclick=()=>toc.classList.toggle('open');
+  document.getElementById('prev').onclick=()=>go(cur-1);
+  document.getElementById('next').onclick=()=>go(cur+1);
+  document.getElementById('progress').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();go(Math.floor((e.clientX-r.left)/r.width*slides.length));};
+  function fsToggle(){if(!document.fullscreenElement)document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();else document.exitFullscreen();}
+  document.getElementById('fs').onclick=fsToggle;
+  document.addEventListener('fullscreenchange',()=>{document.getElementById('fs').textContent=document.fullscreenElement?'Exit full screen':'Full screen';setTimeout(fit,50);});
+  document.addEventListener('keydown',e=>{
+    if(e.target.closest&&e.target.closest('input,textarea'))return;
+    const k=e.key;
+    if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();go(cur+1);}
+    else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();go(cur-1);}
+    else if(k==='Home')go(0);else if(k==='End')go(slides.length-1);
+    else if(k==='f'||k==='F')fsToggle();
+    else if(k==='t'||k==='T')toc.classList.toggle('open');
+    else if(k==='Escape')closeToc();
+  });
+  const start=parseInt(location.hash.slice(1),10);
+  go(isNaN(start)?0:start-1);
+})();
+</script>
+</body>
+</html>
