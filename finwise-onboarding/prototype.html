@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinWise onboarding prototype</title>
+<style>
+  :root{
+    --bg:#f4f6f8; --card:#fff; --ink:#0f1b2d; --muted:#5b6778; --line:#e3e8ee;
+    --brand:#0b6e4f; --brand-ink:#fff; --brand-soft:#e6f3ee; --warn:#b54708; --warn-soft:#fef3e7;
+    --danger:#c0362c; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .stage{min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:24px 12px}
+  .phone{width:100%;max-width:420px;background:var(--card);border-radius:28px;
+    box-shadow:0 10px 40px rgba(15,27,45,.12);overflow:hidden;min-height:760px;display:flex;flex-direction:column}
+  @media (max-width:480px){.stage{padding:0}.phone{border-radius:0;min-height:100vh;box-shadow:none}}
+  header.top{display:flex;align-items:center;gap:10px;padding:16px 20px 8px}
+  .logo{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:-.01em}
+  .logo i{width:26px;height:26px;border-radius:8px;background:var(--brand);display:inline-block;position:relative}
+  .logo i::after{content:"";position:absolute;left:6px;bottom:6px;width:14px;height:10px;
+    border-left:3px solid #fff;border-bottom:3px solid #fff;transform:skewX(-12deg)}
+  .back{border:0;background:none;color:var(--muted);font-size:14px;cursor:pointer;padding:6px 0;margin-left:auto}
+  .back[hidden]{display:none}
+  .progress{display:flex;gap:6px;padding:4px 20px 0}
+  .progress span{flex:1;height:4px;border-radius:4px;background:var(--line)}
+  .progress span.on{background:var(--brand)}
+  .steplabel{padding:8px 20px 0;color:var(--muted);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+  main{flex:1;display:flex;flex-direction:column;padding:12px 20px 24px}
+  .screen{display:none;flex:1;flex-direction:column;animation:fade .25s ease}
+  .screen.active{display:flex}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  h1{font-size:26px;line-height:1.2;margin:8px 0 8px;letter-spacing:-.02em}
+  p.lead{color:var(--muted);margin:0 0 20px}
+  .spacer{flex:1}
+  .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:14px 16px;
+    border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:16px;font-weight:600;cursor:pointer}
+  .btn:hover{border-color:#c6cfd9}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+  .btn.primary:hover{filter:brightness(1.06)}
+  .btn:disabled{opacity:.5;cursor:default}
+  .btn + .btn{margin-top:10px}
+  .g{width:20px;height:20px;border-radius:50%;
+    background:conic-gradient(#ea4335 0 25%,#fbbc05 0 50%,#34a853 0 75%,#4285f4 0)}
+  .q{width:20px;height:20px;border-radius:50%;background:#2ca01c;color:#fff;font-size:11px;font-weight:800;
+    display:flex;align-items:center;justify-content:center}
+  .fine{color:var(--muted);font-size:12px;text-align:center;margin-top:14px}
+  .link{color:var(--brand);background:none;border:0;font:inherit;cursor:pointer;text-decoration:underline;padding:0}
+  .hero{background:linear-gradient(160deg,var(--brand-soft),#fff);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;margin:4px 0 22px}
+  .hero .kpi{font-size:13px;color:var(--muted)}
+  .hero .big{font-size:22px;font-weight:700;margin:2px 0 10px}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:var(--brand-soft);color:var(--brand);
+    border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600}
+  .pill.pro{background:#efe9ff;color:#5b3fc4}
+  .choices{display:flex;flex-direction:column;gap:10px}
+  .choice{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;padding:16px;border-radius:14px;
+    border:1.5px solid var(--line);background:#fff;cursor:pointer;font:inherit;color:inherit}
+  .choice:hover{border-color:#b9c4cf}
+  .choice.sel{border-color:var(--brand);background:var(--brand-soft)}
+  .choice .ico{width:40px;height:40px;flex:none;border-radius:10px;background:#f1f4f7;display:flex;align-items:center;justify-content:center;font-size:20px}
+  .choice b{display:block;font-size:16px}
+  .choice small{color:var(--muted)}
+  .trust{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 0 18px}
+  .trust div{background:#f6f8fa;border-radius:12px;padding:10px;font-size:12px;color:var(--muted);text-align:center}
+  .trust div b{display:block;color:var(--ink);font-size:13px;margin-bottom:2px}
+  .search{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);font:inherit;margin-bottom:10px}
+  .banks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .bank{padding:14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:inherit}
+  .bank:hover{border-color:var(--brand)}
+  .bank .mk{width:30px;height:30px;border-radius:8px;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;margin-bottom:8px;font-size:13px}
+  .bank b{display:block;font-size:14px}
+  .bank small{color:var(--muted);font-size:12px}
+  .sectionlabel{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:16px 0 8px}
+  /* modal */
+  .scrim{position:fixed;inset:0;background:rgba(15,27,45,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
+  .scrim.open{display:flex}
+  .sheet{background:#fff;width:100%;max-width:420px;border-radius:20px 20px 0 0;padding:22px 20px 26px;animation:up .25s ease}
+  @keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+  .sheet h2{margin:0 0 6px;font-size:20px}
+  .sheet ul{padding-left:18px;color:var(--muted);margin:10px 0 18px}
+  .sheet ul li{margin:4px 0}
+  .sheet .no{color:var(--danger)}
+  /* sync */
+  .sync{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;flex:1;gap:14px}
+  .spinner{width:44px;height:44px;border-radius:50%;border:4px solid var(--brand-soft);border-top-color:var(--brand);animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .bar{width:100%;height:8px;background:var(--line);border-radius:8px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--brand);transition:width .3s}
+  .synclog{font-size:13px;color:var(--muted);min-height:20px}
+  /* insight */
+  .insight{border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+  .insight .headline{font-size:20px;font-weight:700;line-height:1.25;margin:8px 0 4px}
+  .insight .sub{color:var(--muted);font-size:14px}
+  .warn{color:var(--warn)}
+  svg.chart{width:100%;height:auto;display:block;margin-top:12px}
+  .rows{margin-top:12px;border-top:1px solid var(--line)}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .row small{color:var(--muted);display:block}
+  .tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--warn-soft);color:var(--warn)}
+  .catbar{height:8px;border-radius:6px;background:#dfe6ec;margin-top:6px;overflow:hidden}
+  .catbar i{display:block;height:100%;background:var(--brand)}
+  .why{font-size:13px;color:var(--muted);background:#f6f8fa;border-radius:12px;padding:10px 12px;margin-bottom:16px}
+  .done{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:24px}
+  .check{width:64px;height:64px;border-radius:50%;background:var(--brand);color:#fff;font-size:34px;display:flex;align-items:center;justify-content:center}
+  .next{width:100%;text-align:left;margin-top:18px}
+  .next .row{font-size:14px}
+  .note{font-size:12px;color:var(--muted);text-align:center;padding:10px 20px 18px}
+  .trialbar{background:#0f1b2d;color:#fff;font-size:12px;padding:8px 20px;display:flex;justify-content:space-between}
+  .trialbar[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="stage">
+<div class="phone" id="app">
+  <div class="trialbar" id="trialbar" hidden><span>FinWise Pro trial · 14 days left</span><span>No card needed</span></div>
+  <header class="top">
+    <div class="logo"><i></i>FinWise</div>
+    <button class="back" id="back" hidden onclick="go(state.step-1)">← Back</button>
+  </header>
+  <div class="progress" id="progress"><span></span><span></span><span></span><span></span></div>
+  <div class="steplabel" id="steplabel">Step 1 of 4</div>
+
+  <main>
+    <!-- 1. SIGN UP -->
+    <section class="screen" data-step="1">
+      <h1>Know where your cash is headed. In under 3 minutes.</h1>
+      <p class="lead">Start your free 14-day FinWise Pro trial. No credit card, no setup forms.</p>
+      <div class="hero">
+        <div class="kpi">Small businesses using FinWise forecasts</div>
+        <div class="big">See cash shortfalls 30+ days ahead</div>
+        <span class="pill">✓ Pro features included in trial</span>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn" onclick="signup('Google')"><span class="g"></span>Continue with Google</button>
+      <button class="btn" onclick="signup('Intuit')"><span class="q">i</span>Continue with Intuit</button>
+      <p class="fine">Prefer email? <button class="link" onclick="signup('email')">Use email instead</button><br>By continuing you agree to the Terms and Privacy Policy.</p>
+    </section>
+
+    <!-- 2. QUESTION -->
+    <section class="screen" data-step="2">
+      <h1>What do you want to know first?</h1>
+      <p class="lead">Pick one. We'll answer it from your own numbers on the next screens.</p>
+      <div class="choices" id="choices">
+        <button class="choice" data-q="cash"><span class="ico">📉</span><span><b>Will I run short on cash?</b><small>A 60-day cash forecast with the date your balance dips.</small></span></button>
+        <button class="choice" data-q="owed"><span class="ico">🧾</span><span><b>Who owes me money?</b><small>Overdue invoices and how much is stuck.</small></span></button>
+        <button class="choice" data-q="spend"><span class="ico">🔎</span><span><b>Where is my money going?</b><small>Top spending categories and what changed.</small></span></button>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn primary" id="qnext" disabled onclick="go(3)" style="margin-top:20px">Continue</button>
+    </section>
+
+    <!-- 3. CONNECT -->
+    <section class="screen" data-step="3">
+      <h1>Connect your business account</h1>
+      <p class="lead" id="connectlead">We need 90 days of transactions to answer your question. One account is enough.</p>
+      <div class="trust">
+        <div><b>🔒 Read-only</b>We can't move money</div>
+        <div><b>256-bit</b>Bank-grade encryption</div>
+        <div><b>Disconnect</b>Any time, in one tap</div>
+      </div>
+      <input class="search" placeholder="Search 12,000+ banks and credit unions" aria-label="Search banks">
+      <div class="banks">
+        <button class="bank" onclick="openConnect('Harbor National Bank','#1d4ed8')"><span class="mk" style="background:#1d4ed8">HN</span><b>Harbor National</b><small>Business checking</small></button>
+        <button class="bank" onclick="openConnect('Summit Credit Union','#7c3aed')"><span class="mk" style="background:#7c3aed">SC</span><b>Summit CU</b><small>Business checking</small></button>
+        <button class="bank" onclick="openConnect('Keystone Bank','#b45309')"><span class="mk" style="background:#b45309">KB</span><b>Keystone Bank</b><small>Business checking</small></button>
+        <button class="bank" onclick="openConnect('Pinecrest Bank','#0f766e')"><span class="mk" style="background:#0f766e">PB</span><b>Pinecrest Bank</b><small>Business checking</small></button>
+      </div>
+      <div class="sectionlabel">Or connect accounting software</div>
+      <button class="btn" onclick="openConnect('QuickBooks Online','#2ca01c')"><span class="q">qb</span>QuickBooks Online</button>
+      <p class="fine">Not ready to connect? <button class="link" onclick="sample()">Explore with sample data</button></p>
+    </section>
+
+    <!-- 4. INSIGHT -->
+    <section class="screen" data-step="4">
+      <div class="sync" id="sync">
+        <div class="spinner"></div>
+        <h1 style="font-size:22px;margin:0">Reading your transactions…</h1>
+        <div class="bar"><i id="barfill"></i></div>
+        <div class="synclog" id="synclog">Connecting securely</div>
+      </div>
+      <div id="result" style="display:none;flex-direction:column;flex:1"></div>
+    </section>
+  </main>
+  <div class="note">Prototype · sample data for “Bright Bean Coffee Co.” · nothing is sent anywhere</div>
+</div>
+</div>
+
+<!-- Connect sheet -->
+<div class="scrim" id="scrim" onclick="if(event.target===this)closeConnect()">
+  <div class="sheet">
+    <h2 id="sheettitle">Connect Harbor National</h2>
+    <div style="color:var(--muted);font-size:14px">FinWise will be able to:</div>
+    <ul>
+      <li>View balances and 90 days of transactions</li>
+      <li>Refresh them daily</li>
+      <li class="no">✕ Move money, pay bills or see your password</li>
+    </ul>
+    <button class="btn primary" onclick="confirmConnect()">Allow read-only access</button>
+    <button class="btn" onclick="closeConnect()">Cancel</button>
+    <p class="fine">In the live product, you'd sign in on your bank's own secure page here.</p>
+  </div>
+</div>
+
+<script>
+const state = { step: 1, q: null, source: null, sample: false };
+
+// ---- Sample data: Bright Bean Coffee Co. ----
+const TODAY = new Date(2026, 11, 10);
+const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
+const day = d => { const x = new Date(TODAY); x.setDate(x.getDate()+d); return x.toLocaleDateString('en-US',{month:'short',day:'numeric'}); };
+
+function forecast(){
+  // 60-day projected balance: steady café revenue, payroll every 14 days, rent on the 1st, quarterly tax Jan 15
+  const pts=[]; let bal=18420;
+  for(let d=0; d<=60; d++){
+    const dt=new Date(TODAY); dt.setDate(dt.getDate()+d);
+    if(d>0){
+      bal += 1180 - 520;                       // daily sales minus daily supplies/COGS
+      if(d%14===4) bal -= 7900;                // payroll
+      if(dt.getDate()===1) bal -= 4200;        // rent
+      if(dt.getMonth()===0 && dt.getDate()===15) bal -= 6300; // Q4 estimated tax
+      if(d===19) bal -= 2400;                  // espresso machine lease (annual)
+    }
+    pts.push(bal);
+  }
+  return pts;
+}
+
+const INSIGHTS = {
+  cash(){
+    const pts = forecast(); const floor = 5000;
+    let hit = pts.findIndex(v => v < floor);
+    const low = Math.min(...pts), lowDay = pts.indexOf(low);
+    return {
+      pill:'Cash forecast · Pro',
+      headline:`Your cash drops below ${fmt(floor)} on <span class="warn">${day(hit)}</span>.`,
+      sub:`Payroll of $7,900 on ${day(hit)} comes just 10 days after your $6,300 Q4 estimated tax payment. Lowest point: ${fmt(low)} on ${day(lowDay)}.`,
+      body: chart(pts, floor),
+      why:'Based on 90 days of history: average daily sales of $1,180, biweekly payroll of $7,900 and rent of $4,200.',
+      action:`Alert me 7 days before cash drops below ${fmt(floor)}`,
+      doneTitle:'Low-cash alert is on',
+      doneSub:`We'll text and email you by ${day(hit-7)}, a week before your balance gets tight, so you can move a payment or chase invoices.`
+    };
+  },
+  owed(){
+    const inv=[
+      ['Maple Street Co-working','Catering · INV-1042',1840,23],
+      ['Riverside Yoga Studio','Office coffee plan · INV-1037',1260,31],
+      ['Oakline Dental','Office coffee plan · INV-1029',960,46],
+    ];
+    const total = inv.reduce((s,i)=>s+i[2],0);
+    return {
+      pill:'Receivables',
+      headline:`3 clients owe you <span class="warn">${fmt(total)}</span>, all past due.`,
+      sub:`That's enough to cover 51% of your next payroll on ${day(4)}.`,
+      body:'<div class="rows">'+inv.map(i=>`<div class="row"><span><b>${i[0]}</b><small>${i[1]}</small></span><span style="text-align:right"><b>${fmt(i[2])}</b><br><span class="tag">${i[3]} days late</span></span></div>`).join('')+'</div>',
+      why:'Matched 41 invoices from your connected account against incoming payments. These 3 have no matching payment.',
+      action:'Send friendly reminders to all 3',
+      doneTitle:'3 reminders sent',
+      doneSub:'Each client got a polite reminder with a pay-now link. We\'ll tell you the moment a payment lands.'
+    };
+  },
+  spend(){
+    const cats=[['Coffee beans & supplies',11240,4],['Payroll',23700,0],['Rent',4200,0],['Software subscriptions',1310,38],['Card processing fees',980,6]];
+    const max=Math.max(...cats.map(c=>c[1]));
+    return {
+      pill:'Spending · last 30 days',
+      headline:`Software subscriptions are up <span class="warn">38%</span>: ${fmt(1310)} a month.`,
+      sub:'4 new tools started since September, and 2 overlap with apps you already pay for.',
+      body:'<div class="rows">'+cats.map(c=>`<div class="row" style="display:block"><div style="display:flex;justify-content:space-between"><span>${c[0]}</span><b>${fmt(c[1])}${c[2]?` <span class="tag">+${c[2]}%</span>`:''}</b></div><div class="catbar"><i style="width:${c[1]/max*100}%"></i></div></div>`).join('')+'</div>',
+      why:'Auto-categorized 1,284 transactions from the last 90 days. You can fix any category later.',
+      action:'Alert me when subscriptions top $1,000/mo',
+      doneTitle:'Spending alert is on',
+      doneSub:'We\'ll flag any new subscription and alert you if the monthly total goes above $1,000. The 2 overlapping tools are listed in your dashboard.'
+    };
+  }
+};
+
+function chart(pts, floor){
+  const W=360,H=150,p=6, max=Math.max(...pts)*1.05, min=0;
+  const x=i=>p+i*(W-2*p)/(pts.length-1), y=v=>H-p-(v-min)/(max-min)*(H-2*p);
+  const d=pts.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join(' ');
+  const hit=pts.findIndex(v=>v<floor);
+  return `<svg class="chart" viewBox="0 0 ${W} ${H+18}" role="img" aria-label="60-day cash forecast">
+    <rect x="${p}" y="${y(floor)}" width="${W-2*p}" height="${H-p-y(floor)}" fill="#fef3e7"/>
+    <line x1="${p}" x2="${W-p}" y1="${y(floor)}" y2="${y(floor)}" stroke="#b54708" stroke-dasharray="4 4"/>
+    <text x="${p+2}" y="${y(floor)+14}" text-anchor="start" font-size="11" fill="#b54708">${fmt(floor)} safety line</text>
+    <path d="${d}" fill="none" stroke="#0b6e4f" stroke-width="2.5" stroke-linejoin="round"/>
+    <circle cx="${x(hit)}" cy="${y(pts[hit])}" r="5" fill="#b54708" stroke="#fff" stroke-width="2"/>
+    <text x="${p}" y="${H+14}" font-size="11" fill="#5b6778">Today</text>
+    <text x="${W/2}" y="${H+14}" font-size="11" fill="#5b6778" text-anchor="middle">${day(30)}</text>
+    <text x="${W-p}" y="${H+14}" font-size="11" fill="#5b6778" text-anchor="end">${day(60)}</text>
+  </svg>`;
+}
+
+// ---- Navigation ----
+function go(n){
+  if(n<1) return;
+  state.step=n;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active', +s.dataset.step===n));
+  document.querySelectorAll('#progress span').forEach((s,i)=>s.classList.toggle('on', i<n));
+  document.getElementById('steplabel').textContent = `Step ${n} of 4`;
+  document.getElementById('back').hidden = (n===1 || n===4);
+  document.getElementById('trialbar').hidden = n===1;
+  if(n===3){
+    const l={cash:'We need 90 days of transactions to forecast your cash.',owed:'We need your invoices and payments to find who owes you.',spend:'We need 90 days of transactions to see where your money goes.'}[state.q];
+    document.getElementById('connectlead').textContent = l + ' One account is enough.';
+  }
+  if(n===4) runSync();
+  window.scrollTo(0,0);
+}
+function signup(){ go(2); }
+
+document.querySelectorAll('.choice').forEach(c=>c.addEventListener('click',()=>{
+  document.querySelectorAll('.choice').forEach(x=>x.classList.remove('sel'));
+  c.classList.add('sel'); state.q=c.dataset.q;
+  document.getElementById('qnext').disabled=false;
+}));
+
+function openConnect(name){ state.source=name; document.getElementById('sheettitle').textContent='Connect '+name; document.getElementById('scrim').classList.add('open'); }
+function closeConnect(){ document.getElementById('scrim').classList.remove('open'); }
+function confirmConnect(){ closeConnect(); state.sample=false; go(4); }
+function sample(){ state.source='sample data'; state.sample=true; go(4); }
+
+function runSync(){
+  const sync=document.getElementById('sync'), res=document.getElementById('result');
+  sync.style.display='flex'; res.style.display='none';
+  const steps = [
+    [15,`Connected to ${state.source}`],
+    [40,'Pulled 1,284 transactions (last 90 days)'],
+    [65,'Auto-categorized 96% of transactions'],
+    [85,{cash:'Projecting the next 60 days',owed:'Matching invoices to payments',spend:'Comparing this month to last'}[state.q]],
+    [100,'Your answer is ready']
+  ];
+  const fill=document.getElementById('barfill'), log=document.getElementById('synclog');
+  fill.style.width='0'; let i=0;
+  const t=setInterval(()=>{
+    if(state.step!==4){clearInterval(t);return;}
+    fill.style.width=steps[i][0]+'%'; log.textContent=steps[i][1]; i++;
+    if(i===steps.length){ clearInterval(t); setTimeout(showInsight,450); }
+  },550);
+}
+
+function showInsight(){
+  const ins=INSIGHTS[state.q](); const res=document.getElementById('result');
+  document.getElementById('sync').style.display='none';
+  res.style.display='flex';
+  res.innerHTML = `
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
+      <span class="pill ${ins.pill.includes('Pro')?'pro':''}">${ins.pill}</span>
+      ${state.sample?'<span class="pill" style="background:#fef3e7;color:#b54708">Sample data</span>':'<span class="pill">From '+state.source+'</span>'}
+    </div>
+    <div class="insight">
+      <div class="headline">${ins.headline}</div>
+      <div class="sub">${ins.sub}</div>
+      ${ins.body}
+    </div>
+    <div class="why"><b>How we know:</b> ${ins.why}</div>
+    <div class="spacer"></div>
+    <button class="btn primary" onclick="act()">${ins.action}</button>
+    <p class="fine"><button class="link" onclick="go(2)">Ask a different question</button></p>`;
+  state.ins=ins;
+}
+
+function act(){
+  const ins=state.ins, res=document.getElementById('result');
+  document.getElementById('progress').querySelectorAll('span').forEach(s=>s.classList.add('on'));
+  document.getElementById('steplabel').textContent='Done · you reached your first win';
+  res.innerHTML = `
+    <div class="done">
+      <div class="check">✓</div>
+      <h1 style="font-size:24px">${ins.doneTitle}</h1>
+      <p class="lead" style="margin:0">${ins.doneSub}</p>
+      ${state.sample?'<p class="fine">This used sample data. Connect your account to get this for your business.</p>':''}
+    </div>
+    <div class="next">
+      <div class="sectionlabel">When you're ready (optional)</div>
+      <div class="row"><span>Invite your accountant or bookkeeper</span><button class="link">Invite</button></div>
+      <div class="row"><span>Connect another account for a fuller picture</span><button class="link">Add</button></div>
+      <div class="row"><span>See all 3 answers on your dashboard</span><button class="link">Open</button></div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn" onclick="restart()" style="margin-top:18px">↺ Restart prototype</button>`;
+}
+function restart(){
+  state.q=null; document.querySelectorAll('.choice').forEach(x=>x.classList.remove('sel'));
+  document.getElementById('qnext').disabled=true; go(1);
+}
+go(1);
+</script>
+</body>
+</html>
