@@ -113,12 +113,65 @@
   .note{font-size:12px;color:var(--muted);text-align:center;padding:10px 20px 18px}
   .trialbar{background:var(--shell);color:#fff;font-size:12px;padding:8px 20px;display:flex;justify-content:space-between}
   .trialbar[hidden]{display:none}
+  .steplabel[hidden],.progress[hidden]{display:none}
+
+  /* ---- Weekly loop: progress-bar mechanic ---- */
+  .loophead{display:flex;justify-content:space-between;align-items:baseline;margin:4px 0 8px}
+  .loophead b{font-size:13px}
+  .loophead small{color:var(--muted);font-size:12px}
+  .loopbar{display:flex;gap:6px;margin-bottom:16px}
+  .loopbar span{flex:1;height:10px;border-radius:6px;background:var(--line);transition:background .3s}
+  .loopbar span.done{background:var(--ink)}
+  .loopbar span.skip{background:repeating-linear-gradient(45deg,var(--line) 0 4px,#cbd5e0 4px 8px)}
+  .loopbar span.cur{box-shadow:inset 0 0 0 2px var(--ink)}
+  .habit{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .habit div{text-align:center;font-size:11px;color:var(--muted);line-height:1.3}
+  .habit i{height:30px;border-radius:8px;border:1.5px dashed #cbd5e0;margin-bottom:4px;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:13px;color:var(--ink)}
+  .habit .on i{background:var(--ink);border:1.5px solid var(--ink);color:#fff}
+  .habit .now i{border:1.5px solid var(--ink)}
+  .panel{border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:14px}
+  .panel .ttl{font-size:13px;font-weight:700;margin-bottom:10px;display:flex;justify-content:space-between}
+  .panel .ttl small{font-weight:400;color:var(--muted)}
+  .good{background:var(--bg);border-radius:12px;padding:12px;font-size:14px;margin-bottom:14px;display:flex;gap:10px}
+  .good b{display:block}
+  .kicker{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .ci{border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px;animation:fade .25s ease}
+  .ci .headline{font-size:19px;font-weight:700;line-height:1.25;margin:6px 0 4px}
+  .ci .sub{color:var(--muted);font-size:14px}
+  .minibars{display:flex;align-items:flex-end;gap:10px;height:84px;margin-top:14px}
+  .minibars div{flex:1;text-align:center;font-size:11px;color:var(--muted)}
+  .minibars i{display:block;background:#cbd5e0;border-radius:6px 6px 2px 2px;margin-bottom:4px}
+  .minibars .this i{background:var(--ink)}
+  .impact .row b{font-size:15px}
+  .goalbar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0 6px}
+  .goalbar i{display:block;height:100%;background:var(--ink);width:0;transition:width .8s ease}
+  .tog{position:relative;width:40px;height:24px;border-radius:999px;background:#cbd5e0;border:0;cursor:pointer;flex:none}
+  .tog::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}
+  .tog.on{background:var(--ink)}
+  .tog.on::after{left:19px}
+  .hist{font-size:13px}
+  .hist .row{padding:8px 0}
+  .hist small{display:inline;color:var(--muted);margin-right:8px}
+  /* lock screen (trigger) */
+  .phone.lock{background:linear-gradient(170deg,#2d3748,#1a1a1a 60%)}
+  .phone.lock header,.phone.lock .progress,.phone.lock .steplabel,.phone.lock .trialbar{display:none}
+  .phone.lock .note{color:#a0aec0}
+  .lockclock{color:#fff;text-align:center;margin-top:40px}
+  .lockclock .t{font-size:72px;font-weight:300;letter-spacing:-.03em;line-height:1}
+  .lockclock .d{font-size:16px;margin-top:6px;color:#e2e8f0}
+  .notif{margin-top:48px;background:rgba(255,255,255,.92);border-radius:18px;padding:14px;text-align:left;cursor:pointer;border:0;width:100%;font:inherit;color:var(--ink);box-shadow:0 8px 30px rgba(0,0,0,.3);animation:up .5s ease .3s both}
+  .notif:hover{background:#fff}
+  .notif .app{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-bottom:6px}
+  .notif .app i{width:20px;height:20px;border-radius:5px;background:var(--ink);display:inline-block}
+  .notif .app span{margin-left:auto}
+  .notif b{display:block;font-size:15px;margin-bottom:2px}
+  .lockhint{color:#a0aec0;font-size:12px;text-align:center;margin-top:14px}
 </style>
 </head>
 <body>
 <div class="stage">
 <div class="phone" id="app">
-  <div class="trialbar" id="trialbar" hidden><span>FinWise Pro trial · 14 days left</span><span>No card needed</span></div>
+  <div class="trialbar" id="trialbar" hidden><span id="trialtext">FinWise Pro trial · 14 days left</span><span>No card needed</span></div>
   <header class="top">
     <div class="logo"><i></i>FinWise</div>
     <button class="back" id="back" hidden onclick="go(state.step-1)">← Back</button>
@@ -186,6 +239,31 @@
       </div>
       <div id="result" style="display:none;flex-direction:column;flex:1"></div>
     </section>
+
+    <!-- ===== WEEKLY LOOP (progress-bar mechanic) ===== -->
+    <!-- 5. TRIGGER: Monday notification -->
+    <section class="screen" data-step="5">
+      <div class="lockclock"><div class="t">8:02</div><div class="d">Monday, December 14</div></div>
+      <button class="notif" onclick="go(6)">
+        <div class="app"><i></i>FINWISE<span>now</span></div>
+        <b>Your weekly check-in is ready · 2 min</b>
+        <div id="notiftext"></div>
+      </button>
+      <div class="lockhint">Tap the notification</div>
+    </section>
+
+    <!-- 6. ACTION: weekly check-in -->
+    <section class="screen" data-step="6">
+      <div class="loophead"><b>Week 2 check-in</b><small id="cicount">0 of 3 done</small></div>
+      <div class="loopbar" id="cibar"><span></span><span></span><span></span></div>
+      <div id="cibody" style="display:flex;flex-direction:column;flex:1"></div>
+    </section>
+
+    <!-- 7. REWARD -->
+    <section class="screen" data-step="7"><div id="reward" style="display:flex;flex-direction:column;flex:1"></div></section>
+
+    <!-- 8. INVESTMENT -->
+    <section class="screen" data-step="8"><div id="invest" style="display:flex;flex-direction:column;flex:1"></div></section>
   </main>
   <div class="note">Prototype · sample data for “Bright Bean Coffee Co.” · nothing is sent anywhere</div>
 </div>
@@ -304,10 +382,20 @@ function go(n){
   if(n<1) return;
   state.step=n;
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active', +s.dataset.step===n));
+  const loop = n>=5;
+  document.getElementById('app').classList.toggle('lock', n===5);
+  document.getElementById('progress').hidden = loop;
   document.querySelectorAll('#progress span').forEach((s,i)=>s.classList.toggle('on', i<n));
-  document.getElementById('steplabel').textContent = `Step ${n} of 4`;
-  document.getElementById('back').hidden = (n===1 || n===4);
+  document.getElementById('steplabel').textContent = loop
+    ? `Weekly loop · ${['Trigger','Action','Reward','Investment'][n-5]}`
+    : `Step ${n} of 4`;
+  document.getElementById('back').hidden = (n===1 || n===4 || loop);
   document.getElementById('trialbar').hidden = n===1;
+  document.getElementById('trialtext').textContent = loop ? 'FinWise Pro trial · 10 days left' : 'FinWise Pro trial · 14 days left';
+  if(n===5) document.getElementById('notiftext').textContent = NOTIF[state.q];
+  if(n===6){ state.ci=[null,null,null]; state.ciIdx=0; renderCheckin(); }
+  if(n===7) renderReward();
+  if(n===8){ state.goal=null; state.goalSaved=false; renderInvest(); }
   if(n===3){
     const l={cash:'We need 90 days of transactions to forecast your cash.',owed:'We need your invoices and payments to find who owes you.',spend:'We need 90 days of transactions to see where your money goes.'}[state.q];
     document.getElementById('connectlead').textContent = l + ' One account is enough.';
@@ -379,16 +467,144 @@ function act(){
       <p class="lead" style="margin:0">${ins.doneSub}</p>
       ${state.sample?'<p class="fine">This used sample data. Connect your account to get this for your business.</p>':''}
     </div>
-    <div class="next">
-      <div class="sectionlabel">When you're ready (optional)</div>
-      <div class="row"><span>Invite your accountant or bookkeeper</span><button class="link">Invite</button></div>
-      <div class="row"><span>Connect another account for a fuller picture</span><button class="link">Add</button></div>
-      <div class="row"><span>See all 3 answers on your dashboard</span><button class="link">Open</button></div>
+    <div class="panel" style="margin-top:22px">
+      <div class="ttl">Your money habit <small>1 of 4 weeks</small></div>
+      ${habit(1,false)}
+      <p class="fine" style="text-align:left;margin:10px 0 0">Each Monday we'll send a 2-minute check-in. Act on one insight to fill that week.</p>
     </div>
     <div class="spacer"></div>
-    <button class="btn" onclick="restart()" style="margin-top:18px">↺ Restart prototype</button>`;
+    <button class="btn primary" onclick="go(5)">Preview next Monday's check-in →</button>
+    <p class="fine"><button class="link" onclick="restart()">↺ Restart prototype</button></p>`;
 }
+// ===== Weekly loop: Trigger → Action → Reward → Investment =====
+const WEEKS=['Dec 10','Dec 14','Dec 21','Dec 28'];
+function habit(filled, nowIdx){
+  return '<div class="habit">'+WEEKS.map((d,i)=>{
+    const cls = i<filled ? 'on' : (i===nowIdx ? 'now' : '');
+    return `<div class="${cls}"><i>${i<filled?'✓':i+1}</i>${i===0?'First win':'Wk '+(i+1)}<br>${d}</div>`;
+  }).join('')+'</div>';
+}
+
+// Trigger copy closes the loop on whatever they did at Aha
+const NOTIF={
+  cash:'Good news: Riverside Yoga paid $1,260, so your cash dip moved from Jan 25 to Feb 1. Plus 2 things to act on.',
+  owed:'Your reminders worked: Riverside Yoga paid $1,260. Plus 2 things to act on, including Oakline Dental.',
+  spend:'No new subscriptions this week. Riverside Yoga paid $1,260. Plus 2 things to act on.'
+};
+const GOOD={
+  cash:['Your low-cash alert is watching','Riverside Yoga paid $1,260, pushing your cash dip from Jan 25 to Feb 1.'],
+  owed:['Last week\'s reminders worked','Riverside Yoga paid $1,260 three days after your reminder.'],
+  spend:['Your spending alert is on watch','Subscriptions held at $1,310 this week. Riverside Yoga also paid $1,260.']
+};
+
+const CARDS=[
+  { kicker:'Review · last week',
+    headline:'Sales up 6% to $8,610. You kept $1,670 after costs.',
+    sub:'Saturday was your best day ($1,940). Costs were flat at $6,940.',
+    body:()=>{const w=[['Nov 23',7720],['Nov 30',8010],['Dec 7',8120],['Dec 14',8610]];const m=9000;
+      return '<div class="minibars">'+w.map((x,i)=>`<div class="${i===3?'this':''}"><i style="height:${x[1]/m*60}px"></i>${x[0]}</div>`).join('')+'</div>';},
+    action:'Looks right, mark reviewed', done:'Reviewed last week: sales +6%', impact:['Sales vs last week','+6%'] },
+  { kicker:'Act · getting paid',
+    headline:'Oakline Dental is now <span class="warn">50 days late</span> on $960.',
+    sub:'No reply to the first reminder. Clients this late pay 3× faster after a second, firmer note with a pay-now link.',
+    body:()=>'',
+    action:'Send a firmer reminder', done:'Sent Oakline Dental a second reminder ($960)', impact:['Payment chased','$960'] },
+  { kicker:'Act · spending',
+    headline:'2 apps do the same job: <span class="warn">$86/mo</span> combined.',
+    sub:'Schedulr ($49/mo) and ShiftPal ($37/mo) both handle staff scheduling. Your team logged into ShiftPal twice in 30 days.',
+    body:()=>'',
+    action:'Flag ShiftPal to cancel', done:'Flagged ShiftPal to cancel ($444/yr)', impact:['Saved per year','$444'] }
+];
+
+function renderCheckin(){
+  const bar=[...document.querySelectorAll('#cibar span')];
+  bar.forEach((b,i)=>{b.className = state.ci[i]==='done'?'done':state.ci[i]==='skip'?'skip':(i===state.ciIdx?'cur':'');});
+  const n=state.ci.filter(x=>x==='done').length;
+  document.getElementById('cicount').textContent = `${n} of 3 done`;
+  const body=document.getElementById('cibody');
+  if(state.ciIdx>=CARDS.length){
+    body.innerHTML = `<div class="done" style="padding-top:10px"><div class="check">✓</div>
+      <h1 style="font-size:22px">${n?'Check-in complete':'You reviewed everything'}</h1>
+      <p class="lead" style="margin:0">${n?`You acted on ${n} of 3. That fills week 2 of your money habit.`:'Act on at least one insight to fill this week.'}</p></div>
+      <div class="spacer"></div>
+      ${n?'<button class="btn primary" onclick="go(7)">See your progress</button>':'<button class="btn primary" onclick="state.ci=[null,null,null];state.ciIdx=0;renderCheckin()">Go back through the insights</button>'}`;
+    return;
+  }
+  const c=CARDS[state.ciIdx];
+  body.innerHTML = `${state.ciIdx===0?`<div class="good"><span>🎉</span><span><b>${GOOD[state.q][0]}</b>${GOOD[state.q][1]}</span></div>`:''}
+    <div class="ci"><div class="kicker">${state.ciIdx+1} of 3 · ${c.kicker}</div>
+      <div class="headline">${c.headline}</div><div class="sub">${c.sub}</div>${c.body()}</div>
+    <div class="spacer"></div>
+    <button class="btn primary" onclick="ciDo('done')">${c.action}</button>
+    <p class="fine"><button class="link" onclick="ciDo('skip')">Not now</button> · skipping won't fill this step</p>`;
+}
+function ciDo(v){ state.ci[state.ciIdx]=v; state.ciIdx++; renderCheckin(); }
+
+function renderReward(){
+  const done=CARDS.filter((c,i)=>state.ci[i]==='done');
+  document.getElementById('reward').innerHTML = `
+    <div class="kicker">Week 2 · Mon Dec 14</div>
+    <h1>Nice work. Your money habit is 2 weeks strong.</h1>
+    <div class="panel"><div class="ttl">Your money habit <small>2 of 4 weeks</small></div>${habit(2,2)}
+      <p class="fine" style="text-align:left;margin:10px 0 0">Next check-in: Monday, Dec 21. Two more weeks to build the habit.</p></div>
+    <div class="panel impact"><div class="ttl">What this check-in did <small>2 min</small></div>
+      <div class="rows" style="margin-top:0;border-top:0">
+        <div class="row"><span>Collected since last week</span><b>$1,260</b></div>
+        ${done.map(c=>`<div class="row"><span>${c.impact[0]}</span><b>${c.impact[1]}</b></div>`).join('')}
+      </div></div>
+    <div class="why"><b>Since you joined:</b> ${1+done.length} decisions made, 2 alerts on watch, ${fmt(1260+(state.ci[1]==='done'?960:0))} collected or chased.</div>
+    <div class="spacer"></div>
+    <button class="btn primary" onclick="go(8)">Set a goal for next week</button>`;
+}
+
+const GOALS={
+  cash:{t:'Keep 30 days of cash on hand',now:'24 of 30 days',pct:80,sub:'Collecting Oakline Dental\'s $960 would add about 1 day.'},
+  paid:{t:'Get paid within 21 days',now:'31 days on average, down from 38',pct:41,sub:'Riverside paying moved you 7 days closer. Oakline is the biggest drag.'},
+  cut:{t:'Cut monthly costs by $500',now:null,pct:0,sub:'Each week we\'ll surface one cost to review.'}
+};
+const AHA_ALERT={cash:'Low-cash alert below $5,000',owed:'Tell me when a client pays',spend:'Subscriptions over $1,000/mo'};
+const AHA_DONE={cash:'Set a low-cash alert below $5,000',owed:'Sent reminders to 3 clients ($4,060)',spend:'Set a subscriptions alert at $1,000/mo'};
+
+function renderInvest(){
+  const el=document.getElementById('invest');
+  const shiftpal = state.ci && state.ci[2]==='done';
+  if(!state.goalSaved){
+    el.innerHTML = `
+      <div class="kicker">Make next week's check-in yours</div>
+      <h1>What are you working toward?</h1>
+      <p class="lead">Pick one goal. Your weekly progress bar and insights will track it.</p>
+      <div class="choices">${Object.entries(GOALS).map(([k,g])=>`<button class="choice ${state.goal===k?'sel':''}" onclick="state.goal='${k}';renderInvest()"><span class="ico">${{cash:'🛟',paid:'⏱️',cut:'✂️'}[k]}</span><span><b>${g.t}</b><small>${k==='cut'?(shiftpal?'ShiftPal already counts: $37 of $500':'Starts at $0 of $500'):g.now}</small></span></button>`).join('')}</div>
+      <div class="spacer"></div>
+      <button class="btn primary" style="margin-top:18px" ${state.goal?'':'disabled'} onclick="state.goalSaved=true;renderInvest()">Save goal</button>
+      <p class="fine"><button class="link" onclick="state.goalSaved=true;state.goal=null;renderInvest()">Skip for now</button></p>`;
+    return;
+  }
+  const g=state.goal?{...GOALS[state.goal]}:null;
+  if(g && state.goal==='cut'){ g.now=shiftpal?'$37 of $500 a month':'$0 of $500 a month'; g.pct=shiftpal?7:0; }
+  const hist=[['Dec 10',AHA_DONE[state.q]]].concat(CARDS.map((c,i)=>state.ci[i]==='done'?['Dec 14',c.done]:null).filter(Boolean));
+  if(g) hist.push(['Dec 14','Set goal: '+g.t]);
+  el.innerHTML = `
+    <div class="kicker">Your FinWise setup</div>
+    <h1>${g?'Goal saved. Next Monday is built around it.':'All set for next Monday.'}</h1>
+    ${g?`<div class="panel"><div class="ttl">Goal <small>updates every Monday</small></div>
+      <b>${g.t}</b><div class="goalbar"><i id="goalfill"></i></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px"><span>${g.now}</span><b>${g.pct}%</b></div>
+      <p class="fine" style="text-align:left;margin:8px 0 0">${g.sub}</p></div>`:''}
+    <div class="panel"><div class="ttl">Alerts watching for you</div>
+      <div class="row" style="border-top:1px solid var(--line)"><span>${AHA_ALERT[state.q]}</span><button class="tog on" onclick="this.classList.toggle('on')" aria-label="toggle"></button></div>
+      <div class="row"><span>Weekly check-in · Mondays 8am</span><button class="tog on" onclick="this.classList.toggle('on')" aria-label="toggle"></button></div>
+      ${state.q!=='owed'?'<div class="row" style="border-bottom:0"><span>Tell me when a client pays</span><button class="tog" onclick="this.classList.toggle(\'on\')" aria-label="toggle"></button></div>':''}
+    </div>
+    <div class="panel hist"><div class="ttl">Your decisions so far <small>${hist.length}</small></div>
+      ${hist.map(h=>`<div class="row"><span><small>${h[0]}</small>${h[1]}</span></div>`).join('')}</div>
+    <div class="why">Your Pro trial ends Dec 24. Forecasts, alerts and this history stay with Pro. <button class="link">See plans</button></div>
+    <div class="spacer"></div>
+    <button class="btn" onclick="restart()">↺ Restart prototype</button>`;
+  if(g) requestAnimationFrame(()=>setTimeout(()=>{const f=document.getElementById('goalfill'); if(f) f.style.width=g.pct+'%';},50));
+}
+
 function restart(){
+  state.goalSaved=false; state.goal=null;
   state.q=null; document.querySelectorAll('.choice').forEach(x=>x.classList.remove('sel'));
   document.getElementById('qnext').disabled=true; go(1);
 }
